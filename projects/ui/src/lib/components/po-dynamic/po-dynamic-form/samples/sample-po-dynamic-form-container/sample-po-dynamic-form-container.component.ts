@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 
 import {
   ForceBooleanComponentEnum,
@@ -17,6 +17,7 @@ import { PoDynamicFormContainerService } from './sample-po-dynamic-form-containe
   selector: 'sample-po-dynamic-form-container',
   templateUrl: './sample-po-dynamic-form-container.component.html',
   providers: [PoDynamicFormContainerService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SamplePoDynamicFormContainerComponent {
