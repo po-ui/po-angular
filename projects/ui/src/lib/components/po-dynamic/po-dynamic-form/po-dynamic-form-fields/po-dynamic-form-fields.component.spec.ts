@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 
 import { of } from 'rxjs';
 
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { PoNumberComponent } from '../../../po-field/po-number/po-number.component';
 import { PoDynamicModule } from '../../po-dynamic.module';
@@ -24,7 +24,7 @@ describe('PoDynamicFormFieldsComponent: ', () => {
       imports: [FormsModule, ReactiveFormsModule, PoDynamicModule],
       providers: [
         { provide: NgForm, useValue: new NgForm(null, null) },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting()
       ]
     }).compileComponents();
