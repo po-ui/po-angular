@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 
 import {
   PoDatepickerIsoFormat,
@@ -16,6 +16,7 @@ import { PoDynamicFormRegisterService } from './sample-po-dynamic-form-register.
   selector: 'sample-po-dynamic-form-register',
   templateUrl: './sample-po-dynamic-form-register.component.html',
   providers: [PoDynamicFormRegisterService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SamplePoDynamicFormRegisterComponent {
