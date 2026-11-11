@@ -67,6 +67,8 @@ import { PoHelperComponent } from '../../po-helper';
  *   <file name="sample-po-upload-import/sample-po-upload-import.component.html"> </file>
  *   <file name="sample-po-upload-import/sample-po-upload-import.component.ts"> </file>
  * </example>
+ * 
+ * @docsCategory form
  */
 @Component({
   selector: 'po-upload',
