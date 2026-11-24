@@ -33,7 +33,7 @@ describe('PoInputBase:', async () => {
 
     changeDetectorRef = jasmine.createSpyObj('ChangeDetectorRef', ['markForCheck', 'detectChanges']);
 
-    component = TestBed.runInInjectionContext(() => new PoInput(changeDetectorRef as any));
+    component = TestBed.runInInjectionContext(() => new PoInput(changeDetectorRef));
   });
 
   it('should be created', () => {
