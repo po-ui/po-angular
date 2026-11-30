@@ -753,6 +753,44 @@ describe('PoDatepickerBaseComponent:', () => {
       expect(spyCallOnChange).toHaveBeenCalledTimes(1);
     }));
 
+    it('callOnChange: should discard the pending retry when a newer value is received', fakeAsync(() => {
+      const spyOnChangeModel = jasmine.createSpy('onChangeModel');
+      component['onChangeModel'] = undefined;
+
+      component.callOnChange('');
+
+      component['onChangeModel'] = spyOnChangeModel;
+      component.callOnChange('2999-12-31');
+      tick(50);
+
+      expect(spyOnChangeModel).toHaveBeenCalledTimes(1);
+      expect(spyOnChangeModel).toHaveBeenCalledWith('2999-12-31');
+      expect(component['previousValue']).toBe('2999-12-31');
+    }));
+
+    it('callOnChange: should apply the pending retry when no newer value is received', fakeAsync(() => {
+      const spyOnChangeModel = jasmine.createSpy('onChangeModel');
+      component['onChangeModel'] = undefined;
+
+      component.callOnChange('');
+      component['onChangeModel'] = spyOnChangeModel;
+      tick(50);
+
+      expect(spyOnChangeModel).toHaveBeenCalledOnceWith('');
+    }));
+
+    it('ngOnDestroy: should clear the pending retry of `callOnChange`', fakeAsync(() => {
+      const spyOnChangeModel = jasmine.createSpy('onChangeModel');
+      component['onChangeModel'] = undefined;
+
+      component.callOnChange('');
+      component['onChangeModel'] = spyOnChangeModel;
+      component.ngOnDestroy();
+      tick(50);
+
+      expect(spyOnChangeModel).not.toHaveBeenCalled();
+    }));
+
     it('formatTimeAndHour: should call `formatTimeAndHour` with timezone negative', () => {
       component.formatTimezoneAndHour(180);
       expect(component['hour']).toBe('T00:00:00-03:00');

@@ -1,5 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ElementRef, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, SimpleChanges } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { PoUtils as UtilsFunctions } from '../../../utils/util';
 import { PoPickerMouseDownGuard } from '../../../utils/po-picker-mouse-down-guard';
@@ -21,6 +22,50 @@ function keyboardEvents(event: string, keyCode: number) {
   Object.defineProperty(eventKeyBoard, 'keyCode', { 'value': keyCode, configurable: true });
   return eventKeyBoard;
 }
+
+@Component({
+  template: '<po-datepicker [formControl]="control" p-required></po-datepicker>',
+  standalone: false
+})
+class PoDatepickerFormHostComponent {
+  control = new FormControl<any>('12/31/2999', Validators.required);
+}
+
+describe('PoDatepickerComponent with FormControl:', () => {
+  let hostFixture: ComponentFixture<PoDatepickerFormHostComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [PoDatepickerFormHostComponent],
+      imports: [PoDatepickerModule, ReactiveFormsModule],
+      providers: [PoCalendarService, PoCalendarLangService]
+    }).compileComponents();
+  });
+
+  it('should keep the ISO value set after a non ISO initial value when the scheduled retry runs', fakeAsync(() => {
+    hostFixture = TestBed.createComponent(PoDatepickerFormHostComponent);
+    hostFixture.detectChanges();
+
+    const control = hostFixture.componentInstance.control;
+    control.setValue('2999-12-31');
+    hostFixture.detectChanges();
+    tick(100);
+    hostFixture.detectChanges();
+
+    expect(control.value).toBe('2999-12-31');
+    expect(control.errors).toBeNull();
+  }));
+
+  it('should keep the required error when the field is really empty', fakeAsync(() => {
+    hostFixture = TestBed.createComponent(PoDatepickerFormHostComponent);
+    hostFixture.componentInstance.control.setValue(null);
+    hostFixture.detectChanges();
+    tick(100);
+    hostFixture.detectChanges();
+
+    expect(hostFixture.componentInstance.control.errors?.['required']).toBeTruthy();
+  }));
+});
 
 describe('PoDatepickerComponent:', () => {
   let component: PoDatepickerComponent;

@@ -401,6 +401,7 @@ export abstract class PoDatepickerBaseComponent implements ControlValueAccessor,
   private _placeholder?: string = '';
   private _loading?: boolean = false;
   private previousValue: any;
+  private retryCallOnChangeTimeout: any;
   private _size?: string = undefined;
   private _initialSize?: string = undefined;
   private subscription: Subscription = new Subscription();
@@ -723,6 +724,7 @@ export abstract class PoDatepickerBaseComponent implements ControlValueAccessor,
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.retryCallOnChangeTimeout);
     this.subscription?.unsubscribe();
   }
 
@@ -769,12 +771,14 @@ export abstract class PoDatepickerBaseComponent implements ControlValueAccessor,
 
   // Executa a função onChange
   callOnChange(value: any, retry: boolean = true) {
+    // Um valor mais recente descarta a atualização agendada anteriormente, evitando sobrescrever o model com valor obsoleto.
+    clearTimeout(this.retryCallOnChangeTimeout);
     if (this.onChangeModel && value !== this.previousValue) {
       this.onChangeModel(value);
       this.previousValue = value;
       this.controlChangeModelEmitter(value);
     } else if (retry) {
-      setTimeout(() => this.callOnChange(value, false));
+      this.retryCallOnChangeTimeout = setTimeout(() => this.callOnChange(value, false));
     }
   }
 
