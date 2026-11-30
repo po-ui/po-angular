@@ -779,6 +779,19 @@ describe('PoDatepickerBaseComponent:', () => {
       expect(spyOnChangeModel).toHaveBeenCalledOnceWith('');
     }));
 
+    it('callOnChange: should reschedule the retry when value equals `previousValue`', fakeAsync(() => {
+      const spyOnChangeModel = jasmine.createSpy('onChangeModel');
+      component['onChangeModel'] = spyOnChangeModel;
+      component['previousValue'] = '2999-12-31';
+      const spyCallOnChange = spyOn(component, 'callOnChange').and.callThrough();
+
+      component.callOnChange('2999-12-31');
+      tick(50);
+
+      expect(spyOnChangeModel).not.toHaveBeenCalled();
+      expect(spyCallOnChange).toHaveBeenCalledTimes(2);
+    }));
+
     it('ngOnDestroy: should clear the pending retry of `callOnChange`', fakeAsync(() => {
       const spyOnChangeModel = jasmine.createSpy('onChangeModel');
       component['onChangeModel'] = undefined;

@@ -14,6 +14,7 @@ import { PoDatepickerIsoFormat } from './enums/po-datepicker-iso-format.enum';
 import { PoDatepickerModule } from './po-datepicker.module';
 import { of, Subscription } from 'rxjs';
 import { PoKeyCodeEnum } from '../../../enums/po-key-code.enum';
+import { By } from '@angular/platform-browser';
 import { PoButtonComponent } from '../../po-button';
 
 function keyboardEvents(event: string, keyCode: number) {
@@ -44,6 +45,39 @@ describe('PoDatepickerComponent with FormControl:', () => {
 
   it('should keep the ISO value set after a non ISO initial value when the scheduled retry runs', fakeAsync(() => {
     hostFixture = TestBed.createComponent(PoDatepickerFormHostComponent);
+    hostFixture.detectChanges();
+
+    const control = hostFixture.componentInstance.control;
+    control.setValue('2999-12-31');
+    hostFixture.detectChanges();
+    tick(100);
+    hostFixture.detectChanges();
+
+    expect(control.value).toBe('2999-12-31');
+    expect(control.errors).toBeNull();
+  }));
+
+  it('should clear the pending retry of callOnChange when the component is destroyed', fakeAsync(() => {
+    hostFixture = TestBed.createComponent(PoDatepickerFormHostComponent);
+    hostFixture.detectChanges();
+
+    const datepicker: PoDatepickerComponent = hostFixture.debugElement.query(
+      By.directive(PoDatepickerComponent)
+    ).componentInstance;
+    const spyControlChangeModelEmitter = spyOn(datepicker, 'controlChangeModelEmitter');
+    datepicker['onChangeModel'] = undefined;
+    datepicker.callOnChange('2998-01-01');
+
+    hostFixture.destroy();
+    tick(100);
+
+    expect(spyControlChangeModelEmitter).not.toHaveBeenCalled();
+  }));
+
+  it('should remove the required error when a valid value arrives after the scheduled retry ran', fakeAsync(() => {
+    hostFixture = TestBed.createComponent(PoDatepickerFormHostComponent);
+    hostFixture.detectChanges();
+    tick(100);
     hostFixture.detectChanges();
 
     const control = hostFixture.componentInstance.control;
