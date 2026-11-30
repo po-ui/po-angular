@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [21.39.0](https://github.com/po-ui/po-angular/compare/v21.38.0...v21.39.0) (2026-11-30)
+
+
+### Features
+
+* **datepicker:** aceita Date na inicialização do modo year ([cce653d](https://github.com/po-ui/po-angular/commit/cce653dac8fa51aeda1645e6f9be81227e588711))
+* **datepicker:** aceita p-iso-format nos modos month-year e year ([4039ed4](https://github.com/po-ui/po-angular/commit/4039ed4c32950de5c7a505d64805459e8f2515b5))
+* **dynamic-search:** suporta campos date com mode no disclaimer ([3295068](https://github.com/po-ui/po-angular/commit/32950686cbad0afe2cd059008a3b4dea0e9307a0))
+* **dynamic-view:** suporta format com model MM/yyyy ([450f284](https://github.com/po-ui/po-angular/commit/450f284cc3be7c26deb796793af82f06e5d33811))
+* **lookup:** formata texto do disclaimer para novos modos de data ([48b2f81](https://github.com/po-ui/po-angular/commit/48b2f81cf12f89e7369a6620a95ac2c5b36d3590))
+
+
+### Bug Fixes
+
+* **components:** adiciona suporte à configuração de CSP ([aa11cf5](https://github.com/po-ui/po-angular/commit/aa11cf5f7233d678380c3ab60fb1e10448ba7017))
+
 ### [21.38.0](https://github.com/po-ui/po-angular/compare/v21.37.0...v21.38.0) (2026-11-16)
 
 
