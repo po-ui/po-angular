@@ -224,6 +224,7 @@ export class PoDatepickerComponent extends PoDatepickerBaseComponent implements 
   }
 
   ngOnDestroy() {
+    super.ngOnDestroy();
     this.subscriptionValidator?.unsubscribe();
     this.removeListeners();
   }
