@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [19.39.29](https://github.com/po-ui/po-angular/compare/v19.39.28...v19.39.29) (2026-11-30)
+
+
+### Bug Fixes
+
+* **components:** adiciona suporte à configuração de CSP ([098cfcf](https://github.com/po-ui/po-angular/commit/098cfcfa632816cea84efd112de88af3278203a0))
+
 ### [19.39.28](https://github.com/po-ui/po-angular/compare/v19.39.27...v19.39.28) (2026-11-16)
 
 
