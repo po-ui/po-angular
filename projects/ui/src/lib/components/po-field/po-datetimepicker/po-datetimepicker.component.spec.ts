@@ -2243,4 +2243,18 @@ describe('PoDatetimepickerComponent:', () => {
       expect(fieldElement.classList.contains('po-datetimepicker-field-focused')).toBe(false);
     });
   });
+
+  describe('invalid initial value followed by a valid value:', () => {
+    it('should keep the valid value when it is sent in a timer created before the field was rendered', fakeAsync(() => {
+      const onChangeModel = jasmine.createSpy('onChangeModel');
+
+      setTimeout(() => component.writeValue('2999-12-31T10:00:00-03:00'));
+      component.writeValue('12/31/2999 10:00');
+      component.registerOnChange(onChangeModel);
+      tick(50);
+
+      expect(onChangeModel.calls.mostRecent().args[0]).toBe(component.getModelValue());
+      expect(onChangeModel.calls.mostRecent().args[0]).not.toContain('NaN');
+    }));
+  });
 });

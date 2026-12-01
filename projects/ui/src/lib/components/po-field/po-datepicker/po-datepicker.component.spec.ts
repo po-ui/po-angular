@@ -3384,4 +3384,17 @@ describe('PoDatepickerComponent:', () => {
       });
     });
   });
+
+  describe('invalid initial value followed by a valid value:', () => {
+    it('should keep the valid value when it is sent in a timer created before the field was rendered', fakeAsync(() => {
+      const onChangeModel = jasmine.createSpy('onChangeModel');
+
+      setTimeout(() => component.writeValue('2999-12-31'));
+      component.writeValue('12/31/2999');
+      component.registerOnChange(onChangeModel);
+      tick(50);
+
+      expect(onChangeModel.calls.mostRecent().args[0]).toBe('2999-12-31');
+    }));
+  });
 });
