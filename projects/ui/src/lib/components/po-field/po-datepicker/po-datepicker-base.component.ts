@@ -285,6 +285,7 @@ export abstract class PoDatepickerBaseComponent implements ControlValueAccessor,
   private _noAutocomplete?: boolean = false;
   private _placeholder?: string = '';
   private previousValue: any;
+  private retryTimeout: any;
   private _size?: string = undefined;
   private subscription: Subscription = new Subscription();
   private _date: Date;
@@ -607,11 +608,14 @@ export abstract class PoDatepickerBaseComponent implements ControlValueAccessor,
 
   // Executa a função onChange
   callOnChange(value: any, retry: boolean = true) {
+    // Uma nova chamada substitui o retry pendente, evitando que um valor antigo sobrescreva o mais recente.
+    clearTimeout(this.retryTimeout);
+
     if (this.onChangeModel && value !== this.previousValue) {
       this.onChangeModel(value);
       this.previousValue = value;
     } else if (retry) {
-      setTimeout(() => this.callOnChange(value, false));
+      this.retryTimeout = setTimeout(() => this.callOnChange(value, false));
     }
   }
 
@@ -691,6 +695,8 @@ export abstract class PoDatepickerBaseComponent implements ControlValueAccessor,
         )
         .subscribe();
     }
+
+    this.cd?.markForCheck();
 
     return null;
   }
