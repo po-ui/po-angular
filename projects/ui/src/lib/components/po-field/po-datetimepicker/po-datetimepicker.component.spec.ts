@@ -1,4 +1,5 @@
-import { FormsModule } from '@angular/forms';
+import { Component, ViewChild } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { PoDatetimepickerModule } from './po-datetimepicker.module';
@@ -2242,5 +2243,66 @@ describe('PoDatetimepickerComponent:', () => {
       expect(component.isInputFocused).toBe(false);
       expect(fieldElement.classList.contains('po-datetimepicker-field-focused')).toBe(false);
     });
+  });
+
+  describe('invalid initial value followed by a valid value:', () => {
+    it('should keep the valid value when it is sent in a timer created before the field was rendered', fakeAsync(() => {
+      const onChangeModel = jasmine.createSpy('onChangeModel');
+
+      setTimeout(() => component.writeValue('2999-12-31T10:00:00-03:00'));
+      component.writeValue('12/31/2999 10:00');
+      component.registerOnChange(onChangeModel);
+      tick(50);
+
+      expect(onChangeModel.calls.mostRecent().args[0]).toBe(component.getModelValue());
+      expect(onChangeModel.calls.mostRecent().args[0]).not.toContain('NaN');
+    }));
+  });
+});
+
+@Component({
+  template: `<po-datetimepicker [formControl]="control" p-label="Data e hora" p-locale="pt"></po-datetimepicker>`,
+  standalone: false
+})
+class PoDatetimepickerReactiveTestComponent {
+  @ViewChild(PoDatetimepickerComponent, { static: true }) datetimepicker: PoDatetimepickerComponent;
+  control = new FormControl<any>('12/31/2999 10:00');
+}
+
+describe('PoDatetimepickerComponent with Angular Forms:', () => {
+  let fixture: ComponentFixture<PoDatetimepickerReactiveTestComponent>;
+  let host: PoDatetimepickerReactiveTestComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [FormsModule, ReactiveFormsModule, PoDatetimepickerModule],
+      declarations: [PoDatetimepickerReactiveTestComponent]
+    }).compileComponents();
+  });
+
+  describe('[formControl]:', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(PoDatetimepickerReactiveTestComponent);
+      host = fixture.componentInstance;
+    });
+
+    it('should keep the valid value when it is set right after an invalid initial value', fakeAsync(() => {
+      fixture.detectChanges();
+      host.control.setValue('2999-12-31T10:00:00-03:00');
+      fixture.detectChanges();
+      tick(50);
+
+      expect(host.control.value).toBe(host.datetimepicker.getModelValue());
+      expect(host.control.value).toContain('2999-12-31');
+      expect(host.control.value).not.toContain('NaN');
+    }));
+
+    it('should propagate the value sent by the component to the control', fakeAsync(() => {
+      fixture.detectChanges();
+      tick(50);
+      host.datetimepicker.callOnChange('2999-12-31T10:00:00-03:00');
+
+      expect(host.control.value).toBe('2999-12-31T10:00:00-03:00');
+    }));
   });
 });

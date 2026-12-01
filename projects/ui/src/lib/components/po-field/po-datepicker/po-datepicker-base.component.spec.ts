@@ -436,6 +436,14 @@ describe('PoDatepickerBaseComponent:', () => {
         expect(component.errorPattern).toBe('');
       });
 
+      it('should call markForCheck when the value is valid', () => {
+        component['cd'] = { markForCheck: () => {} } as any;
+        const spyMarkForCheck = spyOn(component['cd'], 'markForCheck');
+
+        expect(component.validate(new UntypedFormControl('Tue Jun 05 2018 00:00:00'))).toEqual(null);
+        expect(spyMarkForCheck).toHaveBeenCalled();
+      });
+
       it('should call markForCheck when status is INVALID', fakeAsync(() => {
         component['cd'] = { markForCheck: () => {} } as any;
         component.errorPattern = 'Erro inválido';
@@ -753,6 +761,16 @@ describe('PoDatepickerBaseComponent:', () => {
       expect(spyCallOnChange).toHaveBeenCalledTimes(1);
     }));
 
+    it('callOnChange: should discard the pending retry when a newer value is sent before it runs', fakeAsync(() => {
+      const spyOnChangeModel = jasmine.createSpy('onChangeModel');
+      component['onChangeModel'] = undefined;
+      component.callOnChange('');
+      component['onChangeModel'] = spyOnChangeModel;
+      component.callOnChange('2999-12-31');
+      tick(50);
+      expect(spyOnChangeModel).toHaveBeenCalledTimes(1);
+      expect(spyOnChangeModel).toHaveBeenCalledWith('2999-12-31');
+    }));
     it('formatTimeAndHour: should call `formatTimeAndHour` with timezone negative', () => {
       component.formatTimezoneAndHour(180);
       expect(component['hour']).toBe('T00:00:00-03:00');
