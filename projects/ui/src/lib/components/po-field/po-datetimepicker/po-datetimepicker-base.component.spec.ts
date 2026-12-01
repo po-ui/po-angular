@@ -1,6 +1,6 @@
 import { Directive } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { PoDatetimepickerBaseComponent } from './po-datetimepicker-base.component';
 import { PoLanguageService } from '../../../services/po-language/po-language.service';
@@ -293,6 +293,15 @@ describe('PoDatetimepickerBaseComponent:', () => {
 
       expect(fn).toHaveBeenCalledWith('same-value');
     });
+    it('should discard the pending retry when a newer value is sent before it runs', fakeAsync(() => {
+      const fn = jasmine.createSpy('onChange');
+      component.callOnChange('2999-01-01T08:00:00-03:00');
+      component.registerOnChange(fn);
+      component.callOnChange('2999-12-31T10:00:00-03:00');
+      tick(50);
+      expect(fn).toHaveBeenCalledTimes(1);
+      expect(fn).toHaveBeenCalledWith('2999-12-31T10:00:00-03:00');
+    }));
   });
 
   describe('controlModel:', () => {
