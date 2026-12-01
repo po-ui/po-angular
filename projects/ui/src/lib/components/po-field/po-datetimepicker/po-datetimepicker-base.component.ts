@@ -549,6 +549,7 @@ export abstract class PoDatetimepickerBaseComponent implements ControlValueAcces
   @Output('p-change-model') changeModel: EventEmitter<any> = new EventEmitter<any>();
 
   modelLastUpdate: any;
+  private retryTimeout: any;
 
   constructor(protected languageService: PoLanguageService) {
     // p-clean
@@ -830,11 +831,14 @@ export abstract class PoDatetimepickerBaseComponent implements ControlValueAcces
   }
 
   callOnChange(value: any, retry: boolean = true): void {
+    // Uma nova chamada substitui o retry pendente, evitando que um valor antigo sobrescreva o mais recente.
+    clearTimeout(this.retryTimeout);
+
     if (this.onChangeModel) {
       this.onChangeModel(value);
       this.controlChangeModelEmitter(value);
     } else if (retry) {
-      setTimeout(() => this.callOnChange(value, false));
+      this.retryTimeout = setTimeout(() => this.callOnChange(value, false));
     }
   }
 

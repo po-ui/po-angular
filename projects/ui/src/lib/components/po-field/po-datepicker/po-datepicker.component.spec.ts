@@ -1,5 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ElementRef, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, SimpleChanges, ViewChild } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { PoUtils as UtilsFunctions } from '../../../utils/util';
 import { PoPickerMouseDownGuard } from '../../../utils/po-picker-mouse-down-guard';
@@ -3383,5 +3384,130 @@ describe('PoDatepickerComponent:', () => {
         }, 300);
       });
     });
+  });
+
+  describe('invalid initial value followed by a valid value:', () => {
+    it('should keep the valid value when it is sent in a timer created before the field was rendered', fakeAsync(() => {
+      const onChangeModel = jasmine.createSpy('onChangeModel');
+
+      setTimeout(() => component.writeValue('2999-12-31'));
+      component.writeValue('12/31/2999');
+      component.registerOnChange(onChangeModel);
+      tick(50);
+
+      expect(onChangeModel.calls.mostRecent().args[0]).toBe('2999-12-31');
+    }));
+  });
+});
+
+@Component({
+  template: `
+    <po-datepicker [formControl]="control" p-label="Data" p-min-date="2020-01-01" p-max-date="2030-12-31">
+    </po-datepicker>
+  `,
+  standalone: false
+})
+class PoDatepickerReactiveTestComponent {
+  @ViewChild(PoDatepickerComponent, { static: true }) datepicker: PoDatepickerComponent;
+  control = new FormControl<any>('');
+}
+
+@Component({
+  template: `
+    <po-datepicker [(ngModel)]="value" name="date" p-label="Data" p-min-date="2020-01-01" p-max-date="2030-12-31">
+    </po-datepicker>
+  `,
+  standalone: false
+})
+class PoDatepickerTemplateTestComponent {
+  @ViewChild(PoDatepickerComponent, { static: true }) datepicker: PoDatepickerComponent;
+  value: any = '';
+}
+
+describe('PoDatepickerComponent with Angular Forms:', () => {
+  const errorSelector = '.po-field-container-bottom-text-error';
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [FormsModule, ReactiveFormsModule, PoDatepickerModule],
+      declarations: [PoDatepickerReactiveTestComponent, PoDatepickerTemplateTestComponent],
+      providers: [PoCalendarService, PoCalendarLangService]
+    }).compileComponents();
+  });
+
+  describe('[formControl]:', () => {
+    let fixture: ComponentFixture<PoDatepickerReactiveTestComponent>;
+    let host: PoDatepickerReactiveTestComponent;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(PoDatepickerReactiveTestComponent);
+      host = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should remove the error message and icon from the OnPush view when a valid value is set', () => {
+      host.control.setValue('2999-12-31');
+      host.control.markAsDirty();
+      fixture.detectChanges();
+
+      expect(host.datepicker.getErrorPattern()).toBe('Data fora do período');
+      expect(fixture.nativeElement.querySelector(errorSelector)).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.po-field-error-message')).not.toBeNull();
+
+      host.control.setValue('2025-01-01');
+      fixture.detectChanges();
+
+      expect(host.control.valid).toBeTrue();
+      expect(host.datepicker.getErrorPattern()).toBe('');
+      expect(fixture.nativeElement.querySelector(errorSelector)).toBeNull();
+      expect(fixture.nativeElement.querySelector('.po-field-error-message')).toBeNull();
+    });
+
+    it('should propagate the value sent by the component to the control', () => {
+      host.datepicker.callOnChange('2999-12-31');
+
+      expect(host.control.value).toBe('2999-12-31');
+    });
+
+    it('should keep the last valid value when an invalid value was written right before it', fakeAsync(() => {
+      host.control.setValue('12/31/2999');
+      fixture.detectChanges();
+      host.control.setValue('2999-12-31');
+      fixture.detectChanges();
+      tick(50);
+
+      expect(host.control.value).toBe('2999-12-31');
+    }));
+  });
+
+  describe('ngModel:', () => {
+    let fixture: ComponentFixture<PoDatepickerTemplateTestComponent>;
+    let host: PoDatepickerTemplateTestComponent;
+
+    beforeEach(fakeAsync(() => {
+      fixture = TestBed.createComponent(PoDatepickerTemplateTestComponent);
+      host = fixture.componentInstance;
+      fixture.detectChanges();
+      tick();
+    }));
+
+    it('should remove the error message from the OnPush view when a valid value is set', fakeAsync(() => {
+      host.value = '2999-12-31';
+      fixture.detectChanges();
+      tick();
+      host.datepicker.el.nativeElement.classList.add('ng-dirty');
+      fixture.detectChanges();
+
+      expect(host.datepicker.getErrorPattern()).toBe('Data fora do período');
+      expect(fixture.nativeElement.querySelector(errorSelector)).not.toBeNull();
+
+      host.value = '2025-01-01';
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(host.datepicker.getErrorPattern()).toBe('');
+      expect(fixture.nativeElement.querySelector(errorSelector)).toBeNull();
+    }));
   });
 });
