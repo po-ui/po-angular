@@ -30,6 +30,12 @@ describe('PoFieldContainerBottomComponent', () => {
   });
 
   describe('p-help:', () => {
+    it('should accept undefined `help` and clear lines', () => {
+      component.help = undefined;
+      expect(component.help).toBeUndefined();
+      expect(component.helpLines).toEqual([]);
+    });
+
     const helpEl = () => fixture.nativeElement.querySelector('.po-field-container-bottom-help-text span');
 
     it('should keep `help` getter value and split lines', () => {

@@ -1838,7 +1838,7 @@ describe('PoUploadComponent: line breaks in `p-help`, `p-helper` and `p-addition
     fixture.detectChanges();
 
     expect(helperContent().querySelectorAll('br').length).toBe(4);
-    expect(helperContent().textContent).toBe('ABCD');
+    expect(helperContent().textContent.replace(/\s+/g, ' ')).toBe('A B C D');
   });
 
   it('should render breaks in `p-additional-help-tooltip` (CA 2)', () => {
@@ -1847,7 +1847,7 @@ describe('PoUploadComponent: line breaks in `p-help`, `p-helper` and `p-addition
     fixture.detectChanges();
 
     expect(helperContent().querySelectorAll('br').length).toBe(2);
-    expect(helperContent().textContent).toBe('ABC');
+    expect(helperContent().textContent.replace(/\s+/g, ' ')).toBe('A B C');
   });
 
   it('should keep only text, breaks and b/i/u formatting in `p-helper` content (CA 5 and 7)', () => {

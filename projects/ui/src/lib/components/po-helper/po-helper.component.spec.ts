@@ -609,7 +609,8 @@ describe('PoHelperComponent', () => {
       fixture.detectChanges();
       const container = fixture.nativeElement.querySelector('.po-helper-content-text');
       expect(container.querySelectorAll('br').length).toBe(3);
-      expect(container.textContent).toBe('Linha 1Linha 2Linha 3Linha 4');
+      expect(container.textContent.replace(/\s+/g, ' ')).toBe('Linha 1 Linha 2 Linha 3 Linha 4');
+      expect(container.textContent).not.toMatch(/\dLinha/);
       expect(container.innerHTML).not.toContain('&lt;br');
     });
 

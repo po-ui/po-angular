@@ -44,7 +44,7 @@
         <span class="po-helper-content-text">
           @for (fragment of contentFragments(); track $index) {
             @if (fragment.lineBreak) {
-              <br />
+              <br />{{ ' ' }}
             } @else {
               <span
                 [class.po-text-bold]="fragment.bold"

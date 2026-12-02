@@ -56,10 +56,10 @@ export class PoFieldContainerBottomComponent implements OnChanges {
    * Aceita quebras de linha com `\n` ou `<br>`, `<br/>`, `<br />` (qualquer caixa). Outras tags são exibidas como texto.
    */
   @Input('p-help')
-  get help(): string {
+  get help(): string | undefined {
     return this._help;
   }
-  set help(value: string) {
+  set help(value: string | undefined) {
     this._help = value;
     this.helpLines = splitTextLines(value);
   }
