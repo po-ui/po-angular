@@ -286,9 +286,13 @@ export const PORTAL_TOURS: Record<'portal' | 'api-reference' | 'component' | 'gu
   }
 };
 
+export function pagePath(url: string): string {
+  return url.split(/[?#]/)[0].replace(/\/+$/, '');
+}
+
 /** Tour da página pela rota (sem query nem fragmento). Páginas sem tour próprio: `undefined`. */
 export function pageTourFor(url: string): PortalTour | undefined {
-  const path = url.split(/[?#]/)[0].replace(/\/+$/, '');
+  const path = pagePath(url);
 
   if (path === '/documentation') {
     return PORTAL_TOURS['api-reference'];

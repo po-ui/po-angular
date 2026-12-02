@@ -13,6 +13,7 @@ import {
   PortalTourStep,
   firstVisible,
   isVisible,
+  pagePath,
   pageTourFor
 } from './portal-tour.steps';
 
@@ -77,6 +78,8 @@ export class PortalTourService {
   /** Cancela a espera do alvo quando a pessoa navega antes do tour abrir. */
   private waitId = 0;
   private started = false;
+
+  private tourPage: { path: string; mode: ComponentMode | null } | null = null;
 
   /** Começa a ouvir a navegação. Chamar uma vez (AppComponent). */
   start(): void {
@@ -174,6 +177,8 @@ export class PortalTourService {
   private onNavigation(url: string): void {
     const id = ++this.waitId;
 
+    this.closeWhenPageChanged(url);
+
     if (!this.autoStart || url.includes('#') || this.guide.isActive()) return;
 
     const page = pageTourFor(url);
@@ -193,6 +198,20 @@ export class PortalTourService {
     }
   }
 
+  private closeWhenPageChanged(url: string): void {
+    const page = this.tourPage;
+
+    if (!page || !this.guide.isActive()) return;
+
+    const view = this.router.parseUrl(url).queryParams['view'];
+    const sameMode = !page.mode || (view !== 'web' && view !== 'doc') || view === page.mode;
+
+    if (pagePath(url) === page.path && sameMode) return;
+
+    this.tourPage = null;
+    this.guide.close();
+  }
+
   /**
    * Espera os alvos obrigatórios e abre. `false` quando não abriu (navegou, já visto, sem passos, outro tour aberto).
    * - `unseenOnly`: abertura automática, só se ainda não foi visto (no componente, o modo atual);
@@ -203,8 +222,10 @@ export class PortalTourService {
     waitId?: number,
     { unseenOnly = false, full = false }: { unseenOnly?: boolean; full?: boolean } = {}
   ): Promise<boolean> {
+    let mode: ComponentMode | null = null;
+
     if (tour.id === 'component') {
-      const mode = await this.whenMode(waitId);
+      mode = await this.whenMode(waitId);
 
       if (!mode) return false;
 
@@ -223,6 +244,7 @@ export class PortalTourService {
     if (this.guide.isActive() || (waitId !== undefined && waitId !== this.waitId)) return false;
 
     this.markSeen(tour);
+    this.tourPage = tour.id === 'portal' ? null : { path: pagePath(this.router.url), mode };
     this.guide.setSteps(steps).setOptions({
       showProgress: true,
       allowClose: true,
@@ -233,6 +255,8 @@ export class PortalTourService {
       literals: TOUR_LITERALS
     });
     await this.guide.start();
+
+    if (waitId !== undefined && waitId !== this.waitId) this.closeWhenPageChanged(this.router.url);
 
     return true;
   }
