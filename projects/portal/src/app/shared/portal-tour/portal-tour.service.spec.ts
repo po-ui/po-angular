@@ -80,7 +80,13 @@ describe('PortalTourService', () => {
       (query: string) => ({ matches: media.includes(query), media: query }) as MediaQueryList
     );
     guide = Object.assign(
-      jasmine.createSpyObj<PoUserGuideService>('PoUserGuideService', ['setSteps', 'setOptions', 'start', 'isActive']),
+      jasmine.createSpyObj<PoUserGuideService>('PoUserGuideService', [
+        'setSteps',
+        'setOptions',
+        'start',
+        'isActive',
+        'close'
+      ]),
       { tourEnd$: new Subject<PoUserGuideEndEvent>() }
     );
     guide.setSteps.and.returnValue(guide);
@@ -90,6 +96,7 @@ describe('PortalTourService', () => {
       return Promise.resolve();
     });
     guide.isActive.and.callFake(() => active);
+    guide.close.and.callFake(() => endTour('closed'));
     mountPage();
   });
 
@@ -473,7 +480,107 @@ describe('PortalTourService', () => {
       settle();
       expect(lastTitles()).toEqual(['Exemplos ou documentação', 'Voltar à lista', 'Componentes relacionados']);
     }));
+
+    it('"Ver documentação" com o tour aberto: fecha o dos exemplos e abre o da documentação', fakeAsync(() => {
+      mountComponent('web');
+      setup(true).start();
+      navigate('/documentation/po-accordion?view=web');
+      settle();
+      expect(lastTitles()).toEqual([
+        'Exemplos ou documentação',
+        'Voltar à lista',
+        'Veja e copie o código',
+        'Copie o código'
+      ]);
+
+      navigate('/documentation/po-accordion?view=doc');
+      expect(guide.close).toHaveBeenCalledTimes(1);
+      showMode('doc');
+      settle();
+
+      // os passos comuns já foram vistos no modo anterior: o novo modo traz só os dele
+      expect(guide.start).toHaveBeenCalledTimes(2);
+      expect(lastTitles()).toEqual(['Componentes relacionados']);
+    }));
+
+    it('troca de modo com o outro já visto: só fecha o tour, sem abrir outro', fakeAsync(() => {
+      localStorage.setItem(docKey, '1');
+      mountComponent('web');
+      setup(true).start();
+      navigate('/documentation/po-accordion?view=web');
+      settle();
+
+      navigate('/documentation/po-accordion?view=doc');
+      showMode('doc');
+      settle();
+
+      expect(guide.close).toHaveBeenCalledTimes(1);
+      expect(guide.start).toHaveBeenCalledTimes(1);
+    }));
+
+    it('"Voltar à lista" com o tour aberto: fecha o tour do componente', fakeAsync(() => {
+      mountComponent('web');
+      setup(true).start();
+      navigate('/documentation/po-accordion?view=web');
+      settle();
+
+      navigate('/documentation');
+      expect(guide.close).toHaveBeenCalledTimes(1);
+    }));
+
+    it('mesmo modo, #âncora ou ?view igual ao do tour: o tour continua aberto', fakeAsync(() => {
+      mountComponent('web');
+      setup(true).start();
+      navigate('/documentation/po-accordion?view=web');
+      settle();
+
+      navigate('/documentation/po-accordion?view=web#sample-basic');
+      navigate('/documentation/po-accordion');
+      navigate('/documentation/po-accordion?view=web');
+
+      expect(guide.close).not.toHaveBeenCalled();
+    }));
+
+    it('navegou enquanto o tour carregava: fecha ao terminar de abrir', fakeAsync(() => {
+      mountComponent('web');
+      setup(true).start();
+      let finishStart: () => void;
+      guide.start.and.callFake(() => {
+        active = true;
+        return new Promise<void>(resolve => (finishStart = resolve));
+      });
+      navigate('/documentation/po-accordion?view=web');
+      settle();
+
+      router.url = '/documentation/po-accordion?view=doc';
+      events.next(new NavigationEnd(2, router.url, router.url));
+      finishStart();
+      flushMicrotasks();
+
+      expect(guide.close).toHaveBeenCalledTimes(1);
+    }));
   });
+
+  it('tour do portal (header) vale em qualquer página: navegar não fecha', fakeAsync(() => {
+    setup(true).start();
+    navigate('/documentation');
+    settle();
+    expect(lastTitles()[0]).toBe('Lançamos o PO UI v22!');
+
+    navigate('/guides');
+    expect(guide.close).not.toHaveBeenCalled();
+  }));
+
+  it('tour da listagem: ir para outra página fecha', fakeAsync(() => {
+    localStorage.setItem(tourSeenKey(PORTAL_TOURS.portal), '1');
+    setup(true).start();
+    navigate('/documentation');
+    settle();
+    expect(guide.start).toHaveBeenCalledTimes(1);
+
+    navigate('/documentation/po-accordion?view=web');
+    expect(guide.close).toHaveBeenCalledTimes(1);
+  }));
 
   it('link com #âncora não abre sozinho', fakeAsync(() => {
     setup(true).start();
