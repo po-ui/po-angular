@@ -43,12 +43,16 @@
       <div [id]="'popover-content-' + id" role="dialog" aria-modal="false" tabindex="-1">
         <span class="po-helper-content-text">
           @for (fragment of contentFragments(); track $index) {
-            <span
-              [class.po-text-bold]="fragment.bold"
-              [class.po-text-italic]="fragment.italic"
-              [class.po-text-underline]="fragment.underline"
-              >{{ fragment.text }}</span
-            >
+            @if (fragment.lineBreak) {
+              <br />
+            } @else {
+              <span
+                [class.po-text-bold]="fragment.bold"
+                [class.po-text-italic]="fragment.italic"
+                [class.po-text-underline]="fragment.underline"
+                >{{ fragment.text }}</span
+              >
+            }
           }
         </span>
         @if (helper()?.type === 'help' && helper()?.footerAction) {

@@ -604,6 +604,33 @@ describe('PoHelperComponent', () => {
       expect(fragments[1]).toEqual({ text: ' text', bold: false, italic: false, underline: false });
     });
 
+    it('should render line breaks from \\n and <br> without showing tags', () => {
+      fixture.componentRef.setInput('p-helper', { content: 'Linha 1\nLinha 2<br>Linha 3<BR />Linha 4', type: 'info' });
+      fixture.detectChanges();
+      const container = fixture.nativeElement.querySelector('.po-helper-content-text');
+      expect(container.querySelectorAll('br').length).toBe(3);
+      expect(container.textContent).toBe('Linha 1Linha 2Linha 3Linha 4');
+      expect(container.innerHTML).not.toContain('&lt;br');
+    });
+
+    it('should render a blank line for consecutive breaks', () => {
+      fixture.componentRef.setInput('p-helper', { content: 'A<br><br>B', type: 'info' });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('.po-helper-content-text br').length).toBe(2);
+    });
+
+    it('should not create unsafe elements from malicious content', () => {
+      fixture.componentRef.setInput('p-helper', {
+        content:
+          '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">l</a><b>b</b>',
+        type: 'info'
+      });
+      fixture.detectChanges();
+      const container = fixture.nativeElement.querySelector('.po-helper-content-text');
+      expect(container.querySelector('script, img, a, br')).toBeNull();
+      expect(container.querySelectorAll('.po-text-bold').length).toBe(1);
+    });
+
     it('should return empty array when helper content is empty', () => {
       fixture.componentRef.setInput('p-helper', { content: '', type: 'info' });
       expect(component['contentFragments']()).toEqual([]);

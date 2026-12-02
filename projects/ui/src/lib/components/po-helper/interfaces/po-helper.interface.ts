@@ -27,6 +27,9 @@ export interface PoHelperOptions {
    * Suporta formatação básica com as tags `<b>` (negrito), `<strong>` (negrito), `<i>` (itálico), `<em>` (itálico) e
    * `<u>` (sublinhado).
    *
+   * Também é possível quebrar linhas com `\n` ou `<br>` (também `<br/>`, `<br />` e em maiúsculas). Duas quebras
+   * seguidas geram uma linha em branco. As demais tags são removidas.
+   *
    * Exemplo:
    * ```typescript
    * content: 'Texto <b>importante</b> com <em>destaque</em> e <u>sublinhado</u>'

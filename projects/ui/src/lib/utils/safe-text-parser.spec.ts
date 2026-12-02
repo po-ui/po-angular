@@ -1,4 +1,4 @@
-import { parseSafeText, PoFormattingTag } from './safe-text-parser';
+import { parseSafeText, PoFormattingTag, splitTextLines } from './safe-text-parser';
 
 describe('parseSafeText', () => {
   const allTags: Array<PoFormattingTag> = ['b', 'i', 'u', 'strong', 'em'];
@@ -175,5 +175,81 @@ describe('parseSafeText', () => {
       const result = parseSafeText('<b>negrito</b> <i>itálico</i> <u>sublinhado</u>', []);
       expect(result).toEqual([{ text: 'negrito itálico sublinhado', bold: false, italic: false, underline: false }]);
     });
+  });
+
+  describe('line breaks', () => {
+    const br = { text: '', bold: false, italic: false, underline: false, lineBreak: true };
+    const txt = (text: string, extra = {}) => ({ text, bold: false, italic: false, underline: false, ...extra });
+
+    it('should convert \\n, \\r\\n and \\r into line break fragments', () => {
+      expect(parseSafeText('a\nb\r\nc\rd', allTags)).toEqual([txt('a'), br, txt('b'), br, txt('c'), br, txt('d')]);
+    });
+
+    it('should convert <br>, <br/>, <br /> and uppercase variants into line break fragments', () => {
+      expect(parseSafeText('a<br>b<br/>c<br />d<BR>e<BR />f', allTags).filter(f => f.lineBreak).length).toBe(5);
+    });
+
+    it('should keep two consecutive breaks to generate a blank line', () => {
+      expect(parseSafeText('a<br><br>b', allTags)).toEqual([txt('a'), br, br, txt('b')]);
+      expect(parseSafeText('a\n\nb', allTags)).toEqual([txt('a'), br, br, txt('b')]);
+    });
+
+    it('should break lines even with no tags allowed', () => {
+      expect(parseSafeText('a<br>b', [])).toEqual([txt('a'), br, txt('b')]);
+    });
+
+    it('should keep formatting across line breaks', () => {
+      expect(parseSafeText('<b>a<br>b</b>', allTags)).toEqual([txt('a', { bold: true }), br, txt('b', { bold: true })]);
+    });
+
+    it('should not treat <br> with attributes or closing </br> as line break and should remove them', () => {
+      expect(parseSafeText('a<br onclick=alert(1)>b</br>c', allTags)).toEqual([txt('abc')]);
+    });
+
+    it('should remove unsafe tags and keep only text and breaks', () => {
+      const result = parseSafeText(
+        '<script>alert(1)</script>x<br><img src=x onerror=alert(1)>y<a href="javascript:alert(1)">z</a>',
+        allTags
+      );
+      expect(result).toEqual([txt('alert(1)x'), br, txt('yz')]);
+    });
+  });
+});
+
+describe('splitTextLines', () => {
+  it('should return empty array for non string or empty values', () => {
+    expect(splitTextLines(undefined)).toEqual([]);
+    expect(splitTextLines(null)).toEqual([]);
+    expect(splitTextLines('')).toEqual([]);
+    expect(splitTextLines(10 as any)).toEqual([]);
+  });
+
+  it('should return a single line when there is no break', () => {
+    expect(splitTextLines('Texto simples')).toEqual(['Texto simples']);
+  });
+
+  it('should split by \\n, \\r\\n, \\r and br variants', () => {
+    expect(splitTextLines('a\nb\r\nc\rd<br>e<br/>f<br />g<BR>h<Br />i')).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+      'e',
+      'f',
+      'g',
+      'h',
+      'i'
+    ]);
+  });
+
+  it('should generate empty line for consecutive breaks', () => {
+    expect(splitTextLines('a<br><br>b')).toEqual(['a', '', 'b']);
+    expect(splitTextLines('a\n\nb')).toEqual(['a', '', 'b']);
+  });
+
+  it('should keep other tags as text', () => {
+    expect(splitTextLines('<script>alert(1)</script><br onclick=alert(1)><b>x</b>')).toEqual([
+      '<script>alert(1)</script><br onclick=alert(1)><b>x</b>'
+    ]);
   });
 });

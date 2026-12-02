@@ -1,6 +1,9 @@
 /**
  * Parser seguro de tags de formatação (`<b>`, `<strong>`, `<i>`, `<em>`, `<u>`).
  * Não utiliza `innerHTML`. Tags fora da whitelist são removidas (proteção XSS).
+ *
+ * Quebras de linha (`\n`, `\r\n` e `<br>`, `<br/>`, `<br />` em qualquer caixa) são convertidas em
+ * fragmentos com `lineBreak: true`. Um `<br>` com atributos não é uma quebra de linha.
  */
 
 /** Fragmento de texto com flags de formatação. */
@@ -9,6 +12,8 @@ export interface PoTextFragment {
   bold: boolean;
   italic: boolean;
   underline: boolean;
+  /** Indica que o fragmento representa uma quebra de linha (o `text` é vazio). */
+  lineBreak?: boolean;
 }
 
 /** Tags de formatação suportadas. */
@@ -16,6 +21,8 @@ export type PoFormattingTag = 'b' | 'i' | 'u' | 'strong' | 'em';
 
 const TAG_NORMALIZE_MAP: Record<string, string> = { strong: 'b', em: 'i' };
 const TAG_REGEX = /<(\/?)(\w+)(?:\s[^>]*)?\/?>/gi;
+const BR_TAG_REGEX = /^<br\s*\/?>$/i;
+const LINE_BREAK_REGEX = /\r\n|\r|\n|<br\s*\/?>/gi;
 
 interface TagCounters {
   b: number;
@@ -24,7 +31,10 @@ interface TagCounters {
 }
 
 function sanitizeContent(input: string, allowedTags: Array<PoFormattingTag>): string {
-  return input.replace(TAG_REGEX, (_match, closing, tagName) => {
+  return input.replace(/\r\n?/g, '\n').replace(TAG_REGEX, (match, closing, tagName) => {
+    if (BR_TAG_REGEX.test(match)) {
+      return '\n';
+    }
     const normalized = tagName.toLowerCase();
     if (allowedTags.includes(normalized)) {
       const output = TAG_NORMALIZE_MAP[normalized] || normalized;
@@ -32,6 +42,19 @@ function sanitizeContent(input: string, allowedTags: Array<PoFormattingTag>): st
     }
     return '';
   });
+}
+
+/**
+ * Divide um texto puro em linhas, considerando `\n`, `\r\n` e `<br>`, `<br/>`, `<br />` (qualquer caixa).
+ * Qualquer outra tag é mantida como texto. O resultado deve ser exibido por interpolação, nunca por `innerHTML`.
+ *
+ * @param text Texto que pode conter quebras de linha.
+ */
+export function splitTextLines(text: string): Array<string> {
+  if (typeof text !== 'string' || !text) {
+    return [];
+  }
+  return text.split(LINE_BREAK_REGEX);
 }
 
 /**
@@ -51,10 +74,15 @@ export function parseSafeText(content: string, allowedTags: Array<PoFormattingTa
   const sanitized = sanitizeContent(content, allowedTags);
   const fragments: Array<PoTextFragment> = [];
   const counters: TagCounters = { b: 0, i: 0, u: 0 };
-  const parts = sanitized.split(/(<\/?[biu]>)/gi);
+  const parts = sanitized.split(/(<\/?[biu]>|\n)/gi);
 
   for (const part of parts) {
     if (!part) {
+      continue;
+    }
+
+    if (part === '\n') {
+      fragments.push({ text: '', bold: false, italic: false, underline: false, lineBreak: true });
       continue;
     }
 
