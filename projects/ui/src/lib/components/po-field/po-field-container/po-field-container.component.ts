@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 
 import { PoLanguageService } from '../../../services/po-language/po-language.service';
+import { splitTextLines } from '../../../utils/safe-text-parser';
 import { convertToBoolean, updateTooltip } from '../../../utils/util';
 import { PoHelperComponent, PoHelperOptions } from '../../po-helper';
 import { poFieldContainerLiterals } from './po-field-container-literals';
@@ -42,8 +43,22 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
   /** Label do campo. */
   @Input('p-label') label?: string;
 
-  /** Texto de apoio do campo. */
-  @Input('p-help') help: string;
+  /**
+   * Texto de apoio do campo.
+   *
+   * Aceita quebras de linha com `\n` ou `<br>`, `<br/>`, `<br />` (qualquer caixa). Outras tags são exibidas como texto.
+   */
+  @Input('p-help')
+  get help(): string {
+    return this._help;
+  }
+  set help(value: string) {
+    this._help = value;
+    this.helpLines = splitTextLines(value);
+  }
+
+  /** Linhas do texto de apoio, separadas por `\n` ou `<br>`. */
+  helpLines: Array<string> = [];
 
   /** Configurações do ícone de ajuda adicional vínculado ao label. */
   poHelperComponent = input<PoHelperOptions>(undefined, { alias: 'p-helper' });
@@ -66,6 +81,7 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
   requirement: string;
   showTip = false;
 
+  private _help: string;
   private _optional: boolean = false;
   private _required: boolean = false;
 

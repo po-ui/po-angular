@@ -94,6 +94,43 @@ describe('PoFieldContainerComponent:', () => {
       expect(fixture.debugElement.nativeElement.innerHTML).toContain('Help de teste');
     });
 
+    it('should render line breaks in help from \\n and <br> without showing tags', () => {
+      component.help = 'L1\nL2<br>L3<BR />L4';
+      fixture.detectChanges();
+
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(el.querySelectorAll('br').length).toBe(3);
+      expect(el.textContent).toContain('L1');
+      expect(el.textContent).toContain('L4');
+      expect(el.innerHTML).not.toContain('&lt;br');
+    });
+
+    it('should render a blank line for consecutive breaks and no trailing br in help', () => {
+      component.help = 'A<br><br>B\n';
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.nativeElement.querySelector(fieldHelp).querySelectorAll('br').length).toBe(2);
+    });
+
+    it('should not render br in help without breaks', () => {
+      component.help = 'Sem quebras';
+      fixture.detectChanges();
+
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(el.querySelectorAll('br').length).toBe(0);
+      expect(el.textContent.trim()).toBe('Sem quebras');
+    });
+
+    it('should keep other tags in help as text', () => {
+      component.help = '<img src=x onerror=alert(1)><br onclick=alert(1)><b>x</b>';
+      fixture.detectChanges();
+
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(el.querySelector('img')).toBeNull();
+      expect(el.querySelector('b')).toBeNull();
+      expect(el.textContent).toContain('<img src=x onerror=alert(1)>');
+    });
+
     it('shouldn`t show `po-field-help` element if `help` is false.', () => {
       component.help = undefined;
       fixture.detectChanges();

@@ -247,6 +247,15 @@ describe('splitTextLines', () => {
     expect(splitTextLines('a\n\nb')).toEqual(['a', '', 'b']);
   });
 
+  it('should discard only the trailing empty line', () => {
+    expect(splitTextLines('a\n')).toEqual(['a']);
+    expect(splitTextLines('a<br>')).toEqual(['a']);
+    expect(splitTextLines('a\r\n')).toEqual(['a']);
+    expect(splitTextLines('a\n\n')).toEqual(['a', '']);
+    expect(splitTextLines('a<br><br>b<br>')).toEqual(['a', '', 'b']);
+    expect(splitTextLines('\n')).toEqual(['']);
+  });
+
   it('should keep other tags as text', () => {
     expect(splitTextLines('<script>alert(1)</script><br onclick=alert(1)><b>x</b>')).toEqual([
       '<script>alert(1)</script><br onclick=alert(1)><b>x</b>'

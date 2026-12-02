@@ -65,6 +65,18 @@ describe('PoFieldContainerBottomComponent', () => {
       expect(helpEl().querySelectorAll('br').length).toBe(2);
     });
 
+    it('should not render a pending br when text ends with a break', () => {
+      component.help = 'L1\nL2<br>';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(1);
+    });
+
+    it('should keep the blank line between excerpts and drop only the trailing one', () => {
+      component.help = 'A<br><br>B\n';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(2);
+    });
+
     it('should show other tags as text and not create elements', () => {
       const html =
         '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">l</a>';

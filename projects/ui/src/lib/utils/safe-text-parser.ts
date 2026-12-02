@@ -48,13 +48,19 @@ function sanitizeContent(input: string, allowedTags: Array<PoFormattingTag>): st
  * Divide um texto puro em linhas, considerando `\n`, `\r\n` e `<br>`, `<br/>`, `<br />` (qualquer caixa).
  * Qualquer outra tag é mantida como texto. O resultado deve ser exibido por interpolação, nunca por `innerHTML`.
  *
+ * A linha vazia final (texto terminado em quebra) é descartada. Linhas em branco intermediárias são preservadas.
+ *
  * @param text Texto que pode conter quebras de linha.
  */
 export function splitTextLines(text: string): Array<string> {
   if (typeof text !== 'string' || !text) {
     return [];
   }
-  return text.split(LINE_BREAK_REGEX);
+  const lines = text.split(LINE_BREAK_REGEX);
+  if (lines.length > 1 && lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  return lines;
 }
 
 /**
