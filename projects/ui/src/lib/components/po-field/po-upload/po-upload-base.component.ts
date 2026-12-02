@@ -234,6 +234,9 @@ export abstract class PoUploadBaseComponent implements ControlValueAccessor, Val
    * @description
    * Exibe um ícone de ajuda adicional, com o texto desta propriedade sendo passado para o popover do componente `po-helper`.
    * **Como boa prática, indica-se utilizar um texto com até 140 caracteres.**
+   *
+   * É possível quebrar linhas com `\n` ou `<br>`. As demais tags são removidas, exceto `<b>`, `<strong>`, `<i>`,
+   * `<em>` e `<u>`.
    * > Requer um recuo mínimo de 8px se o componente estiver próximo à lateral da tela.
    *
    * > Essa propriedade está **depreciada** e será removida na versão `23.x.x`. Recomendamos utilizar a propriedade `p-helper` que oferece mais recursos e flexibilidade.
@@ -322,7 +325,16 @@ export abstract class PoUploadBaseComponent implements ControlValueAccessor, Val
    */
   compactLabel = input<boolean, unknown>(false, { alias: 'p-compact-label', transform: convertToBoolean });
 
-  /** Texto de apoio para o campo. */
+  /**
+   * @optional
+   *
+   * @description
+   *
+   * Texto de apoio para o campo.
+   *
+   * É possível quebrar linhas com `\n` ou `<br>` (também `<br/>`, `<br />` e em maiúsculas). Duas quebras seguidas
+   * geram uma linha em branco. Qualquer outra tag HTML é exibida como texto.
+   */
   @Input('p-help') help?: string;
 
   /** URL que deve ser feita a requisição com os arquivos selecionados. */

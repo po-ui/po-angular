@@ -12,6 +12,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { PoTooltipDirective } from '../../../../directives';
+import { splitTextLines } from '../../../../utils/safe-text-parser';
 import { convertToBoolean } from '../../../../utils/util';
 import { PoHelperComponent, PoHelperOptions } from '../../../po-helper';
 
@@ -49,8 +50,22 @@ export class PoFieldContainerBottomComponent implements OnChanges {
    */
   @Input('p-error-limit') errorLimit: boolean = false;
 
-  /** Texto de apoio do campo. */
-  @Input('p-help') help?: string;
+  /**
+   * Texto de apoio do campo.
+   *
+   * Aceita quebras de linha com `\n` ou `<br>`, `<br/>`, `<br />` (qualquer caixa). Outras tags são exibidas como texto.
+   */
+  @Input('p-help')
+  get help(): string {
+    return this._help;
+  }
+  set help(value: string) {
+    this._help = value;
+    this.helpLines = splitTextLines(value);
+  }
+
+  /** Linhas do texto de apoio, separadas por `\n` ou `<br>`. */
+  helpLines: Array<string> = [];
 
   /** Define o tamanho do componente. */
   @HostBinding('attr.p-size')
@@ -63,6 +78,7 @@ export class PoFieldContainerBottomComponent implements OnChanges {
   /** Define se o componente helper estará visível através das ações customizadas */
   showHelperComponent = input<boolean>(false, { alias: 'p-show-helper' });
 
+  private _help?: string;
   private readonly isInitialChange: boolean = true;
 
   ngOnChanges(changes: SimpleChanges) {

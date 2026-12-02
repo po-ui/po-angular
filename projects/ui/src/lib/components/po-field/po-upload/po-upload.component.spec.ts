@@ -22,6 +22,7 @@ import { PoUploadService } from './po-upload.service';
 import { PoUploadStatus } from './po-upload-status.enum';
 import { PoProgressAction } from '../../po-progress';
 import { PoButtonComponent } from '../../po-button';
+import { PoHelperModule } from '../../po-helper/po-helper.module';
 
 describe('PoUploadComponent:', () => {
   let component: PoUploadComponent;
@@ -1771,5 +1772,90 @@ describe('PoUploadComponent:', () => {
 
       expect(fixture.debugElement.nativeElement.querySelector('.po-container-content').style.height).toBe('auto');
     });
+  });
+});
+
+describe('PoUploadComponent: line breaks in `p-help`, `p-helper` and `p-additional-help-tooltip`', () => {
+  let component: PoUploadComponent;
+  let fixture: ComponentFixture<PoUploadComponent>;
+  let nativeElement: HTMLElement;
+
+  const maliciousContent =
+    '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">l</a>';
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PoButtonModule, PoContainerModule, PoProgressModule, PoServicesModule, PoHelperModule],
+      declarations: [
+        PoUploadComponent,
+        PoFieldContainerComponent,
+        PoFieldContainerBottomComponent,
+        PoUploadDragDropAreaOverlayComponent,
+        PoUploadDragDropAreaComponent,
+        PoUploadDragDropComponent,
+        PoUploadDragDropDirective,
+        PoUploadFileRestrictionsComponent
+      ],
+      providers: [HttpClient, HttpHandler, PoNotificationService, PoUploadService, PoLanguageService],
+      schemas: [NO_ERRORS_SCHEMA]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(PoUploadComponent);
+    component = fixture.componentInstance;
+    nativeElement = fixture.nativeElement;
+  });
+
+  const helpSpan = () => nativeElement.querySelector('.po-field-container-bottom-help-text span');
+  const helperContent = () => nativeElement.querySelector('.po-helper-content-text');
+
+  it('should render each `p-help` excerpt in its own line for \\n and <br> variants (CA 1)', () => {
+    component.help = 'Linha 1\nLinha 2<br>Linha 3<br/>Linha 4<br />Linha 5<BR>Linha 6';
+    fixture.detectChanges();
+
+    expect(helpSpan().querySelectorAll('br').length).toBe(5);
+    expect(helpSpan().textContent).not.toContain('<');
+    expect(helpSpan().textContent.replace(/\s+/g, '')).toBe('Linha1Linha2Linha3Linha4Linha5Linha6');
+  });
+
+  it('should render a blank line for consecutive breaks in `p-help` (CA 3)', () => {
+    component.help = 'A\n\nB<br><br>C';
+    fixture.detectChanges();
+
+    expect(helpSpan().querySelectorAll('br').length).toBe(4);
+  });
+
+  it('should show other tags of `p-help` as text and create no elements (CA 4)', () => {
+    component.help = maliciousContent;
+    fixture.detectChanges();
+
+    expect(helpSpan().children.length).toBe(0);
+    expect(helpSpan().textContent).toContain(maliciousContent);
+  });
+
+  it('should render breaks in `p-helper` content (CA 2 and 3)', () => {
+    component.label = 'Upload';
+    fixture.componentRef.setInput('p-helper', { content: 'A\nB<br>C<br><br>D', type: 'help' });
+    fixture.detectChanges();
+
+    expect(helperContent().querySelectorAll('br').length).toBe(4);
+    expect(helperContent().textContent).toBe('ABCD');
+  });
+
+  it('should render breaks in `p-additional-help-tooltip` (CA 2)', () => {
+    component.label = 'Upload';
+    component.additionalHelpTooltip = 'A\nB<br>C';
+    fixture.detectChanges();
+
+    expect(helperContent().querySelectorAll('br').length).toBe(2);
+    expect(helperContent().textContent).toBe('ABC');
+  });
+
+  it('should keep only text, breaks and b/i/u formatting in `p-helper` content (CA 5 and 7)', () => {
+    component.label = 'Upload';
+    fixture.componentRef.setInput('p-helper', { content: `${maliciousContent}<b>b</b><i>i</i><u>u</u>`, type: 'help' });
+    fixture.detectChanges();
+
+    expect(helperContent().querySelector('script, img, a, br')).toBeNull();
+    expect(helperContent().querySelectorAll('.po-text-bold, .po-text-italic, .po-text-underline').length).toBe(3);
   });
 });

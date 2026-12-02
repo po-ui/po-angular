@@ -29,6 +29,52 @@ describe('PoFieldContainerBottomComponent', () => {
     expect(fixture.debugElement.nativeElement.querySelector('.po-field-container-icon-error')).toBeNull();
   });
 
+  describe('p-help:', () => {
+    const helpEl = () => fixture.nativeElement.querySelector('.po-field-container-bottom-help-text span');
+
+    it('should keep `help` getter value and split lines', () => {
+      component.help = 'a\nb';
+      expect(component.help).toBe('a\nb');
+      expect(component.helpLines).toEqual(['a', 'b']);
+    });
+
+    it('should render text without breaks as before', () => {
+      component.help = 'Texto simples';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(0);
+      expect(helpEl().textContent.trim()).toBe('Texto simples');
+    });
+
+    it('should render \\n and <br> variants as line breaks without showing tags', () => {
+      component.help = 'L1\nL2<br>L3<br/>L4<br />L5<BR>L6';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(5);
+      expect(helpEl().textContent).not.toContain('<');
+      expect(helpEl().textContent.replace(/\s+/g, '')).toBe('L1L2L3L4L5L6');
+    });
+
+    it('should render a blank line for consecutive breaks', () => {
+      component.help = 'A<br><br>B';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(2);
+    });
+
+    it('should show other tags as text and not create elements', () => {
+      const html =
+        '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">l</a>';
+      component.help = html;
+      fixture.detectChanges();
+      expect(helpEl().children.length).toBe(0);
+      expect(helpEl().textContent).toContain(html);
+    });
+
+    it('should not render help when empty', () => {
+      component.help = '';
+      fixture.detectChanges();
+      expect(helpEl()).toBeNull();
+    });
+  });
+
   describe('Methods:', () => {
     let changes: SimpleChanges;
 

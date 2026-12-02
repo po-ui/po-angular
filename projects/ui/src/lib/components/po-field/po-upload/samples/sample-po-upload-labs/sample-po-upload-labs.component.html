@@ -112,9 +112,10 @@
 
     <po-input class="po-md-6" name="label" [(ngModel)]="label" p-clean p-label="Label"> </po-input>
 
-    <po-input class="po-md-6" name="help" [(ngModel)]="help" p-clean p-label="Help"> </po-input>
+    <po-textarea class="po-md-6" name="help" [(ngModel)]="help" [p-rows]="3" p-label="Help"> </po-textarea>
 
-    <po-input class="po-md-6" name="helperText" [(ngModel)]="helperText" p-clean p-label="Additional Help"> </po-input>
+    <po-textarea class="po-md-6" name="helperText" [(ngModel)]="helperText" [p-rows]="3" p-label="Additional Help">
+    </po-textarea>
 
     <po-input class="po-md-6" name="formField" [(ngModel)]="formField" p-clean p-label="Form Field"> </po-input>
 
