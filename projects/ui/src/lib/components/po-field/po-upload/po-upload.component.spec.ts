@@ -1696,6 +1696,25 @@ describe('PoUploadComponent:', () => {
   });
 
   describe('Templates:', () => {
+    it('should remove the files from the view when `writeValue` receives an empty value', () => {
+      const getFiles = () => fixture.debugElement.nativeElement.querySelectorAll('.po-upload-progress-container');
+
+      component.writeValue([file]);
+      fixture.detectChanges();
+
+      expect(getFiles().length).toBe(1);
+
+      [null, [], undefined].forEach(value => {
+        component.writeValue([file]);
+        fixture.detectChanges();
+
+        component.writeValue(value);
+        fixture.detectChanges();
+
+        expect(getFiles().length).toBe(0);
+      });
+    });
+
     it('should show select files button if `p-hide-select-button` is false', () => {
       component.hideSelectButton = false;
 
