@@ -481,7 +481,7 @@ export class PoUploadComponent extends PoUploadBaseComponent implements AfterVie
 
         // esconde o status de sucesso após 500ms
         setTimeout(() => {
-          const currentFile = this.currentFiles.find(f => f.uid === file.uid);
+          const currentFile = this.currentFiles?.find(f => f.uid === file.uid);
           if (currentFile) {
             currentFile.hideDoneContent = true;
             this.cd.detectChanges();
