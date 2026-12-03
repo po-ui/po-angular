@@ -1,7 +1,10 @@
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { UntypedFormControl } from '@angular/forms';
 
 import { expectSettersMethod, configureTestSuite } from '../../../util-test/util-expect.spec';
+import { PoLanguageService } from '../../../services/po-language/po-language.service';
+import { poNumberLiteralsDefault } from './po-number.literals';
 
 import { PoCleanComponent } from './../po-clean/po-clean.component';
 import { PoFieldContainerBottomComponent } from './../po-field-container/po-field-container-bottom/po-field-container-bottom.component';
@@ -223,6 +226,357 @@ describe('PoNumberComponent:', () => {
       const event = new WheelEvent('wheel', { cancelable: true });
       component.onWheel(event);
       expect(event.defaultPrevented).toBeTruthy();
+    });
+
+    it('should set native min, max and step adjusted to integers if `p-integer` is true', () => {
+      fixture.componentRef.setInput('p-integer', true);
+      fixture.componentRef.setInput('p-min', 0.5);
+      fixture.componentRef.setInput('p-max', 10.7);
+      fixture.componentRef.setInput('p-step', '0.5');
+      fixture.detectChanges();
+
+      const input: HTMLInputElement = nativeElement.querySelector('input');
+
+      expect(input.getAttribute('min')).toBe('1');
+      expect(input.getAttribute('max')).toBe('10');
+      expect(input.getAttribute('step')).toBe('1');
+    });
+
+    it('should keep native min, max and step if `p-integer` is false', () => {
+      fixture.componentRef.setInput('p-min', 0.5);
+      fixture.componentRef.setInput('p-max', 10.7);
+      fixture.componentRef.setInput('p-step', '0.5');
+      fixture.detectChanges();
+
+      const input: HTMLInputElement = nativeElement.querySelector('input');
+
+      expect(input.getAttribute('min')).toBe('0.5');
+      expect(input.getAttribute('max')).toBe('10.7');
+      expect(input.getAttribute('step')).toBe('0.5');
+    });
+  });
+
+  describe('p-integer:', () => {
+    const fakeTextEvent = (text: string, property: 'clipboardData' | 'dataTransfer') =>
+      ({ [property]: { getData: () => text }, preventDefault: jasmine.createSpy('preventDefault') }) as any;
+
+    const enableInteger = () => {
+      fixture.componentRef.setInput('p-integer', true);
+      fixture.detectChanges();
+    };
+
+    it('should be `false` by default', () => {
+      expect(component.integer()).toBeFalse();
+    });
+
+    it('should convert string values to boolean', () => {
+      fixture.componentRef.setInput('p-integer', 'true');
+      expect(component.integer()).toBeTrue();
+
+      fixture.componentRef.setInput('p-integer', 'false');
+      expect(component.integer()).toBeFalse();
+    });
+
+    it('ngOnChanges: should call `validateModel` if `integer` changes', () => {
+      spyOn(component as any, 'validateModel');
+
+      component.ngOnChanges({ integer: new SimpleChange(false, true, false) });
+
+      expect(component['validateModel']).toHaveBeenCalled();
+    });
+
+    it('ngOnChanges: shouldn`t call `validateModel` if `integer` doesn`t change', () => {
+      spyOn(component as any, 'validateModel');
+
+      component.ngOnChanges({ label: new SimpleChange('', 'Label', false) });
+
+      expect(component['validateModel']).not.toHaveBeenCalled();
+    });
+
+    describe('onKeyDown:', () => {
+      ['.', ','].forEach(key => {
+        it(`should prevent the key "${key}" if \`p-integer\` is true`, () => {
+          enableInteger();
+          const event = new KeyboardEvent('keydown', { key, cancelable: true });
+
+          component.onKeyDown(event);
+
+          expect(event.defaultPrevented).toBeTrue();
+        });
+
+        it(`shouldn't prevent the key "${key}" if \`p-integer\` is false`, () => {
+          fixture.detectChanges();
+          const event = new KeyboardEvent('keydown', { key, cancelable: true });
+
+          component.onKeyDown(event);
+
+          expect(event.defaultPrevented).toBeFalse();
+        });
+      });
+
+      it('shouldn`t prevent digits and minus sign if `p-integer` is true', () => {
+        enableInteger();
+        const digit = new KeyboardEvent('keydown', { key: '5', cancelable: true });
+        const minus = new KeyboardEvent('keydown', { key: '-', cancelable: true });
+
+        component.onKeyDown(digit);
+        component.onKeyDown(minus);
+
+        expect(digit.defaultPrevented).toBeFalse();
+        expect(minus.defaultPrevented).toBeFalse();
+      });
+
+      it('should emit `p-keydown` even if the key is prevented', () => {
+        enableInteger();
+        spyOn(component.keydown, 'emit');
+        component.inputEl.nativeElement.focus();
+        const event = new KeyboardEvent('keydown', { key: ',', cancelable: true });
+
+        component.onKeyDown(event);
+
+        expect(component.keydown.emit).toHaveBeenCalledWith(event);
+      });
+    });
+
+    describe('onPaste:', () => {
+      ['12,5', '12.5', '1.000', '1e3', 'abc', ''].forEach(text => {
+        it(`should prevent pasting "${text}" if \`p-integer\` is true`, () => {
+          enableInteger();
+          const event = fakeTextEvent(text, 'clipboardData');
+
+          component.onPaste(event);
+
+          expect(event.preventDefault).toHaveBeenCalled();
+        });
+      });
+
+      ['42', '-7', ' 15 '].forEach(text => {
+        it(`shouldn't prevent pasting "${text}" if \`p-integer\` is true`, () => {
+          enableInteger();
+          const event = fakeTextEvent(text, 'clipboardData');
+
+          component.onPaste(event);
+
+          expect(event.preventDefault).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should prevent pasting if `clipboardData` is undefined and `p-integer` is true', () => {
+        enableInteger();
+        const event = { preventDefault: jasmine.createSpy('preventDefault') } as any;
+
+        component.onPaste(event);
+
+        expect(event.preventDefault).toHaveBeenCalled();
+      });
+
+      it('shouldn`t prevent pasting decimals if `p-integer` is false', () => {
+        const event = fakeTextEvent('12,5', 'clipboardData');
+
+        component.onPaste(event);
+
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('onDrop:', () => {
+      it('should prevent dropping decimals if `p-integer` is true', () => {
+        enableInteger();
+        const event = fakeTextEvent('12,5', 'dataTransfer');
+
+        component.onDrop(event);
+
+        expect(event.preventDefault).toHaveBeenCalled();
+      });
+
+      it('shouldn`t prevent dropping integers if `p-integer` is true', () => {
+        enableInteger();
+        const event = fakeTextEvent('42', 'dataTransfer');
+
+        component.onDrop(event);
+
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      });
+
+      it('shouldn`t prevent dropping decimals if `p-integer` is false', () => {
+        const event = fakeTextEvent('12,5', 'dataTransfer');
+
+        component.onDrop(event);
+
+        expect(event.preventDefault).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('extraValidation:', () => {
+      it('should return `integer` error if the value is decimal and `p-integer` is true', () => {
+        enableInteger();
+
+        expect(component.validate(new UntypedFormControl(12.7))).toEqual({ integer: { valid: false } });
+        expect(component.validate(new UntypedFormControl('-3.5'))).toEqual({ integer: { valid: false } });
+      });
+
+      it('should return null if the value is integer or empty and `p-integer` is true', () => {
+        enableInteger();
+
+        expect(component.validate(new UntypedFormControl(12))).toBeNull();
+        expect(component.validate(new UntypedFormControl(0))).toBeNull();
+        expect(component.validate(new UntypedFormControl(null))).toBeNull();
+        expect(component.validate(new UntypedFormControl(''))).toBeNull();
+      });
+
+      it('should return `number` error instead of `integer` if the value is invalid on blur', () => {
+        enableInteger();
+        component['invalidInputValueOnBlur'] = true;
+
+        expect(component.validate(new UntypedFormControl('Valor Inválido'))).toEqual({ number: { valid: false } });
+      });
+
+      it('should return `integer` error before `max` error', () => {
+        enableInteger();
+        component.max = 12;
+
+        expect(component.validate(new UntypedFormControl(12.7))).toEqual({ integer: { valid: false } });
+      });
+
+      it('should call `markForCheck` while the value is decimal and once it becomes valid', () => {
+        enableInteger();
+        const markForCheck = spyOn(component['cd'], 'markForCheck');
+
+        component.validate(new UntypedFormControl(12.7));
+        component.validate(new UntypedFormControl(12));
+
+        expect(markForCheck).toHaveBeenCalledTimes(2);
+
+        markForCheck.calls.reset();
+        component.validate(new UntypedFormControl(13));
+
+        expect(markForCheck).not.toHaveBeenCalled();
+      });
+
+      it('should return null for decimal values if `p-integer` is false', () => {
+        expect(component.validate(new UntypedFormControl(12.7))).toBeNull();
+      });
+    });
+
+    describe('getErrorPatternMessage:', () => {
+      const setInvalidState = () => {
+        component.inputEl.nativeElement.value = '12.7';
+        component.el.nativeElement.classList.add('ng-invalid', 'ng-dirty');
+      };
+
+      it('should return the default literal if the value is decimal and `p-error-pattern` is empty', () => {
+        enableInteger();
+        component.errorPattern = '';
+        component.validate(new UntypedFormControl(12.7));
+        setInvalidState();
+
+        expect(component.getErrorPatternMessage()).toBe(component.literals.integer);
+      });
+
+      it('should return `p-error-pattern` if it is defined and the value is decimal', () => {
+        enableInteger();
+        component.errorPattern = 'Somente inteiros';
+        component.validate(new UntypedFormControl(12.7));
+        setInvalidState();
+
+        expect(component.getErrorPatternMessage()).toBe('Somente inteiros');
+      });
+
+      it('should return empty string if the value is decimal but the field is not invalid', () => {
+        enableInteger();
+        component.errorPattern = '';
+        component.validate(new UntypedFormControl(12.7));
+
+        expect(component.getErrorPatternMessage()).toBe('');
+      });
+
+      it('should return empty string after the value becomes integer', () => {
+        enableInteger();
+        component.errorPattern = '';
+        component.validate(new UntypedFormControl(12.7));
+        component.validate(new UntypedFormControl(12));
+        setInvalidState();
+
+        expect(component.getErrorPatternMessage()).toBe('');
+      });
+    });
+
+    describe('literals:', () => {
+      it('should use the literals of the active language', () => {
+        spyOn(TestBed.inject(PoLanguageService), 'getShortLanguage').and.returnValue('en');
+
+        const englishComponent = TestBed.createComponent(PoNumberComponent).componentInstance;
+
+        expect(englishComponent.literals).toEqual(poNumberLiteralsDefault.en);
+      });
+
+      it('should use portuguese literals by default', () => {
+        expect(component.literals).toEqual(poNumberLiteralsDefault.pt);
+      });
+    });
+
+    describe('native attributes:', () => {
+      it('nativeMin: should round up `p-min` if `p-integer` is true', () => {
+        enableInteger();
+
+        component.min = 0.5;
+        expect(component['nativeMin']).toBe(1);
+
+        component.min = -1.5;
+        expect(component['nativeMin']).toBe(-1);
+
+        component.min = '2.1' as any;
+        expect(component['nativeMin']).toBe(3);
+      });
+
+      it('nativeMax: should round down `p-max` if `p-integer` is true', () => {
+        enableInteger();
+
+        component.max = 10.7;
+        expect(component['nativeMax']).toBe(10);
+
+        component.max = -1.5;
+        expect(component['nativeMax']).toBe(-2);
+      });
+
+      it('nativeMin and nativeMax: should keep empty limits if `p-integer` is true', () => {
+        enableInteger();
+
+        [undefined, null, ''].forEach(limit => {
+          component.min = limit as any;
+          component.max = limit as any;
+
+          expect(component['nativeMin']).toBe(limit as any);
+          expect(component['nativeMax']).toBe(limit as any);
+        });
+      });
+
+      it('nativeMin and nativeMax: should keep the values if `p-integer` is false', () => {
+        component.min = 0.5;
+        component.max = 10.7;
+
+        expect(component['nativeMin']).toBe(0.5);
+        expect(component['nativeMax']).toBe(10.7);
+      });
+
+      it('nativeStep: should round up decimal steps with minimum 1 if `p-integer` is true', () => {
+        enableInteger();
+        const steps = { '0.5': '1', '2.5': '3', '5': '5', '11': '11', 'any': '1', '0': '1', '-2': '1' };
+
+        Object.entries(steps).forEach(([step, expected]) => {
+          component.step = step;
+          expect(component['nativeStep']).toBe(expected);
+        });
+
+        component.step = undefined;
+        expect(component['nativeStep']).toBe('1');
+      });
+
+      it('nativeStep: should keep `p-step` if `p-integer` is false', () => {
+        component.step = '0.5';
+
+        expect(component['nativeStep']).toBe('0.5');
+      });
     });
   });
 });

@@ -7,6 +7,7 @@ import {
   HostListener,
   Input,
   inject,
+  input,
   OnChanges,
   SimpleChanges
 } from '@angular/core';
@@ -15,8 +16,10 @@ import { AbstractControl, NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/form
 import { maxFailed, minFailed } from '../validators';
 
 import { PoNumberBaseComponent } from './po-number-base.component';
+import { poNumberLiteralsDefault } from './po-number.literals';
 
-import { uuid } from '../../../utils/util';
+import { PoLanguageService } from '../../../services/po-language/po-language.service';
+import { convertToBoolean, uuid } from '../../../utils/util';
 
 /**
  * @docsExtends PoInputBaseComponent
@@ -80,7 +83,10 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
    *
    * @description
    *
-   * Intervalo.
+   * Intervalo utilizado ao incrementar ou decrementar o valor com as setas do teclado.
+   *
+   * > Com `p-integer` habilitado, um intervalo decimal é arredondado para cima, com valor mínimo `1`,
+   * para que as setas do teclado gerem apenas números inteiros.
    *
    * @default 1
    */
@@ -106,7 +112,34 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
     this.validateModel();
   }
 
+  /**
+   * @optional
+   *
+   * @description
+   *
+   * Restringe o campo a números inteiros.
+   *
+   * Quando habilitado:
+   * - os separadores decimais (`,` e `.`) não são aceitos na digitação;
+   * - o conteúdo colado ou arrastado para o campo é recusado quando não for um número inteiro;
+   * - os valores de `p-min` e `p-max` repassados ao campo nativo são ajustados ao inteiro válido mais próximo
+   * (`p-min` arredondado para cima e `p-max` para baixo), para que as setas do teclado respeitem os limites.
+   * A validação continua utilizando os valores informados;
+   * - um valor decimal recebido pelo modelo, por exemplo via `setValue`, é exibido sem alteração e o campo
+   * é marcado como inválido com o erro `integer`. A mensagem exibida é a definida em `p-error-pattern` ou,
+   * na ausência dela, uma mensagem padrão.
+   *
+   * > O modelo continua sendo do tipo `number` e não é alterado pelo componente.
+   *
+   * @default `false`
+   */
+  integer = input<boolean, unknown>(false, { alias: 'p-integer', transform: convertToBoolean });
+
   id = `po-number[${uuid()}]`;
+
+  literals = poNumberLiteralsDefault[inject(PoLanguageService).getShortLanguage()];
+
+  private invalidIntegerValue = false;
 
   /* istanbul ignore next */
   constructor() {
@@ -125,11 +158,47 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
     if (changes.label) {
       this.displayAdditionalHelp = false;
     }
+
+    if (changes.integer) {
+      this.validateModel();
+    }
+  }
+
+  override onKeyDown(event: KeyboardEvent) {
+    if (this.integer() && this.isDecimalSeparator(event.key)) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+
+    super.onKeyDown(event);
+  }
+
+  onPaste(event: ClipboardEvent) {
+    this.preventNonIntegerText(event, event.clipboardData?.getData('text'));
+  }
+
+  onDrop(event: DragEvent) {
+    this.preventNonIntegerText(event, event.dataTransfer?.getData('text'));
   }
 
   extraValidation(abstractControl: AbstractControl): { [key: string]: any } {
     // Verifica se já possui algum error pattern padrão.
     this.errorPattern = this.errorPattern !== 'Valor Inválido' ? this.errorPattern : '';
+
+    const wasInvalidInteger = this.invalidIntegerValue;
+    this.invalidIntegerValue = this.integer() && this.isDecimalValue(abstractControl.value);
+
+    if (this.invalidIntegerValue || wasInvalidInteger) {
+      this.cd?.markForCheck();
+    }
+
+    if (this.invalidIntegerValue) {
+      return {
+        integer: {
+          valid: false
+        }
+      };
+    }
 
     if (minFailed(this.min, abstractControl.value)) {
       return {
@@ -161,7 +230,49 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
   }
 
   getErrorPatternMessage() {
-    return this.errorPattern !== '' && this.containsInvalidClass() ? this.errorPattern : '';
+    const message = this.errorPattern || (this.invalidIntegerValue ? this.literals.integer : '');
+
+    return message !== '' && this.containsInvalidClass() ? message : '';
+  }
+
+  protected get nativeMin(): number | undefined {
+    return this.roundLimit(this.min, Math.ceil);
+  }
+
+  protected get nativeMax(): number | undefined {
+    return this.roundLimit(this.max, Math.floor);
+  }
+
+  protected get nativeStep(): string | undefined {
+    if (!this.integer()) {
+      return this.step;
+    }
+
+    const step = Number(this.step);
+
+    return Number.isFinite(step) && step > 0 ? String(Math.max(1, Math.ceil(step))) : '1';
+  }
+
+  private isDecimalSeparator(key: string): boolean {
+    return [',', '.'].includes(key);
+  }
+
+  private isDecimalValue(value: unknown): boolean {
+    const numberValue = Number(value);
+
+    return Number.isFinite(numberValue) && !Number.isInteger(numberValue);
+  }
+
+  private roundLimit(limit: number | undefined, round: (value: number) => number): number | undefined {
+    const hasLimit = limit !== null && limit !== undefined && String(limit) !== '';
+
+    return this.integer() && hasLimit && Number.isFinite(Number(limit)) ? round(Number(limit)) : limit;
+  }
+
+  private preventNonIntegerText(event: Event, text = '') {
+    if (this.integer() && !/^-?\d+$/.test(text.trim())) {
+      event.preventDefault();
+    }
   }
 
   private containsInvalidClass(): boolean {
