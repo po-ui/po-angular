@@ -53,14 +53,14 @@ export class PoFieldContainerBottomComponent implements OnChanges {
   /**
    * Texto de apoio do campo.
    *
-   * Para quebrar linhas utilize `\n` ou `<br>`. Qualquer outra tag HTML é exibida como texto.
+   * Para quebrar linhas utilize `\n` ou `<br>`. Quebras no início e no fim do texto são ignoradas. Qualquer outra tag HTML é exibida como texto.
    */
   @Input('p-help')
-  set help(value: string) {
+  set help(value: string | undefined) {
     this._help = value;
     this.helpLines = splitLineBreaks(value);
   }
-  get help(): string {
+  get help(): string | undefined {
     return this._help;
   }
 

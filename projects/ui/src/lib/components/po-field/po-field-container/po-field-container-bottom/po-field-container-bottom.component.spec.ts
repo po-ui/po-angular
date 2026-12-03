@@ -154,6 +154,16 @@ describe('PoFieldContainerBottomComponent', () => {
       expect(getHelp().textContent.trim()).toBe('texto simples');
     });
 
+    it('should ignore breaks at the edges and keep inner double breaks', () => {
+      component.help = '<br>a<br><br>b\n';
+      expect(component['helpLines']).toEqual(['a', '', 'b']);
+    });
+
+    it('should keep malformed br as text', () => {
+      component.help = 'a<br/ onclick>b';
+      expect(component['helpLines']).toEqual(['a<br/ onclick>b']);
+    });
+
     it('should return the value set in help and reset lines when empty', () => {
       component.help = 'a<br>b';
       expect(component.help).toBe('a<br>b');

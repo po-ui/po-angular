@@ -236,6 +236,7 @@ export abstract class PoUploadBaseComponent implements ControlValueAccessor, Val
    * **Como boa prática, indica-se utilizar um texto com até 140 caracteres.**
    *
    * Para quebrar linhas utilize `\n` ou `<br>`. Demais tags são removidas, exceto `<b>`, `<strong>`, `<i>`, `<em>` e `<u>`.
+   *
    * > Requer um recuo mínimo de 8px se o componente estiver próximo à lateral da tela.
    *
    * > Essa propriedade está **depreciada** e será removida na versão `23.x.x`. Recomendamos utilizar a propriedade `p-helper` que oferece mais recursos e flexibilidade.

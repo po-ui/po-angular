@@ -267,4 +267,24 @@ describe('splitLineBreaks', () => {
       '<script>alert(1)</script><br onclick=alert(1)><a href="javascript:alert(1)">'
     ]);
   });
+
+  it('should keep malformed br variations as text', () => {
+    expect(splitLineBreaks('a<br/ onclick>b')).toEqual(['a<br/ onclick>b']);
+    expect(splitLineBreaks('a<br / >b')).toEqual(['a<br / >b']);
+  });
+
+  it('should remove breaks at the start and at the end', () => {
+    expect(splitLineBreaks('\n\na\n')).toEqual(['a']);
+    expect(splitLineBreaks('<br>a<br/>')).toEqual(['a']);
+    expect(splitLineBreaks('<br><br>a<br><br>')).toEqual(['a']);
+    expect(splitLineBreaks('\r\n <br> a \n  ')).toEqual([' a ']);
+  });
+
+  it('should return empty array when there is only breaks', () => {
+    expect(splitLineBreaks('\n<br>\n')).toEqual([]);
+  });
+
+  it('should preserve inner breaks, including double breaks', () => {
+    expect(splitLineBreaks('<br>a\n\nb<br><br>c\n')).toEqual(['a', '', 'b', '', 'c']);
+  });
 });

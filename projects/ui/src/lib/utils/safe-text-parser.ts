@@ -31,10 +31,10 @@ interface TagCounters {
 }
 
 function sanitizeContent(input: string, allowedTags: Array<PoFormattingTag>): string {
-  return input.replace(TAG_REGEX, (_match, closing, tagName) => {
+  return input.replace(TAG_REGEX, (match, closing, tagName) => {
     const normalized = tagName.toLowerCase();
     if (normalized === 'br') {
-      return allowedTags.includes('br') && !closing && BREAK_TAG_REGEX.test(_match) ? '\n' : '';
+      return allowedTags.includes('br') && !closing && BREAK_TAG_REGEX.test(match) ? '\n' : '';
     }
     if (allowedTags.includes(normalized)) {
       const output = TAG_NORMALIZE_MAP[normalized] || normalized;
@@ -103,6 +103,9 @@ const HELP_BREAK_REGEX = /<br\s*\/?>|\r\n|\r|\n/gi;
 /**
  * Divide um texto em linhas usando `\n` ou `<br>` (também `<br/>`, `<br />` e em maiúsculas, sem atributos).
  *
+ * As quebras no início e no fim do texto são descartadas (não geram linhas vazias nas extremidades). As quebras
+ * internas são preservadas, inclusive as consecutivas, que geram linhas em branco entre os trechos.
+ *
  * Nenhuma outra tag é interpretada: o restante do conteúdo permanece como texto puro, para ser exibido via
  * interpolação (sem `innerHTML`).
  *
@@ -113,5 +116,16 @@ export function splitLineBreaks(content: string): Array<string> {
     return [];
   }
 
-  return String(content).split(HELP_BREAK_REGEX);
+  const lines = content.split(HELP_BREAK_REGEX);
+  let start = 0;
+  let end = lines.length;
+
+  while (start < end && !lines[start].trim()) {
+    start++;
+  }
+  while (end > start && !lines[end - 1].trim()) {
+    end--;
+  }
+
+  return lines.slice(start, end);
 }
