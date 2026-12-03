@@ -648,6 +648,16 @@ export interface PoDynamicFormField extends PoDynamicField {
    * Intervalo utilizado no `po-number`.
    */
   step?: number;
+  /**
+   * Restringe o campo a números inteiros.
+   *
+   * > Para mais detalhes, consulte a propriedade `p-integer` do `po-number`.
+   *
+   * **Componentes compatíveis:** `po-number`.
+   *
+   * @default `false`
+   */
+  integer?: boolean;
 
   /**
    * Exibe a coluna de segundos no painel do timepicker.
