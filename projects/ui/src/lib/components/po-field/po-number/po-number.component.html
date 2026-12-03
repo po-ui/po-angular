@@ -31,11 +31,11 @@
           type="number"
           [attr.data-focused-element]="!isDisabled"
           [attr.data-inactive-component]="isDisabled || readonly"
-          [attr.max]="max"
-          [attr.min]="min"
+          [attr.max]="nativeMax"
+          [attr.min]="nativeMin"
           [attr.name]="name"
           [attr.p-size]="size"
-          [attr.step]="step"
+          [attr.step]="nativeStep"
           [autocomplete]="autocomplete"
           [class.po-input-icon-left]="icon"
           [class.po-input-icon-left-aa]="icon && size === 'small'"
@@ -48,9 +48,11 @@
           [required]="required"
           [tabindex]="isDisabled ? -1 : 0"
           (blur)="onBlur($event)"
+          (drop)="onDrop($event)"
           (focus)="eventOnFocus($event)"
           (input)="eventOnInput($event)"
           (keydown)="onKeyDown($event)"
+          (paste)="onPaste($event)"
         />
 
         <div class="po-field-icon-container-right">

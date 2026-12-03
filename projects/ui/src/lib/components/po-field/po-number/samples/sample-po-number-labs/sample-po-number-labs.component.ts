@@ -34,6 +34,7 @@ export class SamplePoNumberLabsComponent implements OnInit {
     { value: 'clean', label: 'Clean' },
     { value: 'disabled', label: 'Disabled' },
     { value: 'errorLimit', label: 'Limit Error Message' },
+    { value: 'integer', label: 'Integer' },
     { value: 'labelTextWrap', label: 'Label Text Wrap' },
     { value: 'compactLabel', label: 'Compact Label' },
     { value: 'loading', label: 'Loading' },
