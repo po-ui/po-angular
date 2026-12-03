@@ -8,7 +8,8 @@ import {
   OnDestroy,
   Renderer2,
   SimpleChanges,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { PoControlPositionService } from './../../services/po-control-position/po-control-position.service';
@@ -34,11 +35,14 @@ import { PoPopoverBaseComponent } from './po-popover-base.component';
  *   <file name="sample-po-popover-credit-card/sample-po-popover-credit-card.component.html"> </file>
  *   <file name="sample-po-popover-credit-card/sample-po-popover-credit-card.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory overlay
  */
 @Component({
   selector: 'po-popover',
   templateUrl: './po-popover.component.html',
   providers: [PoControlPositionService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoPopoverComponent extends PoPopoverBaseComponent implements AfterViewInit, OnDestroy, OnChanges {

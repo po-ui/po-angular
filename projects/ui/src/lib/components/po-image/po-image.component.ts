@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PoImageBaseComponent } from './po-image-base.component';
 
 /**
@@ -21,11 +21,13 @@ import { PoImageBaseComponent } from './po-image-base.component';
  *  <file name="sample-po-image-travel/sample-po-image-travel.component.ts"> </file>
  * </example>
  *
+ * @docsCategory visual
  */
 
 @Component({
   selector: 'po-image',
   templateUrl: './po-image.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoImageComponent extends PoImageBaseComponent {}

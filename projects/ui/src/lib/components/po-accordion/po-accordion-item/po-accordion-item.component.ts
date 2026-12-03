@@ -1,4 +1,14 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, TemplateRef, ViewChild, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  Output,
+  TemplateRef,
+  ViewChild,
+  inject,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { Subscription, filter } from 'rxjs';
 
 import { convertToBoolean } from '../../../utils/util';
@@ -35,10 +45,13 @@ import { PoAccordionService } from '../services/po-accordion.service';
  *    this.item1.expand();
  *  }
  * ```
+ *
+ * @docsParent po-accordion
  */
 @Component({
   selector: 'po-accordion-item',
   templateUrl: 'po-accordion-item.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoAccordionItemComponent implements OnDestroy {
