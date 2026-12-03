@@ -118,6 +118,18 @@ describe('PoFieldContainerBottomComponent', () => {
       expect(getHelp().textContent.replace(/\s+/g, ' ').trim()).toBe('linha 1 linha 2 linha 3 linha 4 linha 5');
     });
 
+    ['<BR/>', '<br />', '<Br>', '<br/>', '<BR />'].forEach(tag => {
+      it(`should render a br element and not show the tag as text for ${tag}`, () => {
+        component.help = `linha 1${tag}linha 2`;
+        fixture.detectChanges();
+
+        const help = getHelp();
+        expect(help.querySelectorAll('br').length).toBe(1);
+        expect(help.textContent).not.toContain('<');
+        expect(help.textContent.replace(/\s+/g, ' ').trim()).toBe('linha 1 linha 2');
+      });
+    });
+
     it('should render an empty line for consecutive breaks', () => {
       component.help = 'a<br><br>b';
       fixture.detectChanges();

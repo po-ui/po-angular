@@ -196,6 +196,12 @@ describe('parseSafeText', () => {
       });
     });
 
+    ['<BR/>', '<br />', '<Br>'].forEach(tag => {
+      it(`should convert ${tag} into a line break`, () => {
+        expect(parseSafeText(`a${tag}b`, withBr)).toEqual([text('a'), br, text('b')]);
+      });
+    });
+
     it('should generate two line breaks for consecutive breaks', () => {
       expect(parseSafeText('a<br><br>b', withBr)).toEqual([text('a'), br, br, text('b')]);
       expect(parseSafeText('a\n\nb', withBr)).toEqual([text('a'), br, br, text('b')]);
@@ -244,6 +250,12 @@ describe('splitLineBreaks', () => {
 
   it('should split by \\n, \\r\\n and br tags', () => {
     expect(splitLineBreaks('a\nb\r\nc<br>d<BR/>e<br />f')).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+  });
+
+  ['<BR/>', '<br />', '<Br>'].forEach(tag => {
+    it(`should split by ${tag}`, () => {
+      expect(splitLineBreaks(`a${tag}b`)).toEqual(['a', 'b']);
+    });
   });
 
   it('should keep an empty line for consecutive breaks', () => {

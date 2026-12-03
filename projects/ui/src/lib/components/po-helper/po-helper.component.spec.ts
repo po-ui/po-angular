@@ -621,6 +621,17 @@ describe('PoHelperComponent', () => {
       expect(fragments.filter(f => !f.lineBreak).map(f => f.text)).toEqual(['a', 'b', 'c', 'd', 'e']);
     });
 
+    ['<BR/>', '<br />', '<Br>'].forEach(tag => {
+      it(`should render a br element and not show the tag as text for ${tag}`, () => {
+        fixture.componentRef.setInput('p-helper', { content: `a${tag}b`, type: 'help' });
+        fixture.detectChanges();
+
+        const content = getContent();
+        expect(content.querySelectorAll('br').length).toBe(1);
+        expect(content.textContent).not.toContain('<');
+      });
+    });
+
     it('should render br elements in the popover and keep formatting', () => {
       fixture.componentRef.setInput('p-helper', { content: '<b>a</b><br><br><i>b</i>\nc', type: 'help' });
       fixture.detectChanges();
