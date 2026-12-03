@@ -946,13 +946,17 @@ export abstract class PoUploadBaseComponent implements ControlValueAccessor, Val
   }
 
   writeValue(model: any): void {
-    if (model) {
+    const isEmptyModel = !model || (Array.isArray(model) && model.length === 0);
+
+    if (!isEmptyModel) {
       if (!isEquals(this.currentFiles, model)) {
         this.currentFiles = this.parseFiles(model);
       }
     } else {
       this.currentFiles = undefined;
     }
+
+    this.cd?.markForCheck();
   }
 
   protected isExceededFileLimit(currentFilesLength: number): boolean {
