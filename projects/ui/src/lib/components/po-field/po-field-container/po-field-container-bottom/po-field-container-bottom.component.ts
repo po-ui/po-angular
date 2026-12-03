@@ -61,7 +61,8 @@ export class PoFieldContainerBottomComponent implements OnChanges {
   }
   set help(value: string | undefined) {
     this._help = value;
-    this.helpLines = splitTextLines(value);
+    // Converte valores não textuais (ex.: número vindo de configuração dinâmica) para texto.
+    this.helpLines = splitTextLines(value == null ? value : String(value));
   }
 
   /** Linhas do texto de apoio, separadas por `\n` ou `<br>`. */

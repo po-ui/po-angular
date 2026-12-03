@@ -121,6 +121,22 @@ describe('PoFieldContainerComponent:', () => {
       expect(el.textContent.trim()).toBe('Sem quebras');
     });
 
+    it('should convert non-string `help` to text and keep the getter value', () => {
+      component.help = 5 as any;
+      fixture.detectChanges();
+
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(component.help).toBe(5 as any);
+      expect(component.helpLines).toEqual(['5']);
+      expect(el.textContent.trim()).toBe('5');
+      expect(el.querySelectorAll('br').length).toBe(0);
+    });
+
+    it('should keep no help lines for null `help`', () => {
+      component.help = null;
+      expect(component.helpLines).toEqual([]);
+    });
+
     it('should keep other tags in help as text', () => {
       component.help = '<img src=x onerror=alert(1)><br onclick=alert(1)><b>x</b>';
       fixture.detectChanges();

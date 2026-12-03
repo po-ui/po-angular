@@ -86,6 +86,20 @@ describe('PoFieldContainerBottomComponent', () => {
       expect(helpEl().textContent).toContain(html);
     });
 
+    it('should convert non-string `help` to text and keep the getter value', () => {
+      component.help = 5 as any;
+      fixture.detectChanges();
+      expect(component.help).toBe(5 as any);
+      expect(component.helpLines).toEqual(['5']);
+      expect(helpEl().textContent.trim()).toBe('5');
+      expect(helpEl().querySelectorAll('br').length).toBe(0);
+    });
+
+    it('should keep no help lines for null `help`', () => {
+      component.help = null;
+      expect(component.helpLines).toEqual([]);
+    });
+
     it('should not render help when empty', () => {
       component.help = '';
       fixture.detectChanges();
