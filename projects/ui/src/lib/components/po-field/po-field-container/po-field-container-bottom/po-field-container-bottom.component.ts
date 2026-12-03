@@ -12,6 +12,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { PoTooltipDirective } from '../../../../directives';
+import { splitLineBreaks } from '../../../../utils/safe-text-parser';
 import { convertToBoolean } from '../../../../utils/util';
 import { PoHelperComponent, PoHelperOptions } from '../../../po-helper';
 
@@ -49,8 +50,22 @@ export class PoFieldContainerBottomComponent implements OnChanges {
    */
   @Input('p-error-limit') errorLimit: boolean = false;
 
-  /** Texto de apoio do campo. */
-  @Input('p-help') help?: string;
+  /**
+   * Texto de apoio do campo.
+   *
+   * Para quebrar linhas utilize `\n` ou `<br>`. Qualquer outra tag HTML é exibida como texto.
+   */
+  @Input('p-help')
+  set help(value: string) {
+    this._help = value;
+    this.helpLines = splitLineBreaks(value);
+  }
+  get help(): string {
+    return this._help;
+  }
+
+  protected helpLines: Array<string> = [];
+  private _help?: string;
 
   /** Define o tamanho do componente. */
   @HostBinding('attr.p-size')

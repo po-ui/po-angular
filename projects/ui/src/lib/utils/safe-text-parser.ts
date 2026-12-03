@@ -1,6 +1,9 @@
 /**
  * Parser seguro de tags de formatação (`<b>`, `<strong>`, `<i>`, `<em>`, `<u>`).
  * Não utiliza `innerHTML`. Tags fora da whitelist são removidas (proteção XSS).
+ *
+ * Quando a tag `br` é permitida, as quebras `\n` e `<br>` (também `<br/>`, `<br />` e em maiúsculas, sem atributos)
+ * geram fragmentos com `lineBreak: true`. Um `<br>` com atributos é removido.
  */
 
 /** Fragmento de texto com flags de formatação. */
@@ -9,12 +12,16 @@ export interface PoTextFragment {
   bold: boolean;
   italic: boolean;
   underline: boolean;
+  /** Indica que o fragmento representa uma quebra de linha (sem texto). */
+  lineBreak?: boolean;
 }
 
 /** Tags de formatação suportadas. */
-export type PoFormattingTag = 'b' | 'i' | 'u' | 'strong' | 'em';
+export type PoFormattingTag = 'b' | 'i' | 'u' | 'strong' | 'em' | 'br';
 
 const TAG_NORMALIZE_MAP: Record<string, string> = { strong: 'b', em: 'i' };
+const BREAK_TAG_REGEX = /^<br\s*\/?>$/i;
+const LINE_BREAK_REGEX = /\r\n|\r|\n/;
 const TAG_REGEX = /<(\/?)(\w+)(?:\s[^>]*)?\/?>/gi;
 
 interface TagCounters {
@@ -26,6 +33,9 @@ interface TagCounters {
 function sanitizeContent(input: string, allowedTags: Array<PoFormattingTag>): string {
   return input.replace(TAG_REGEX, (_match, closing, tagName) => {
     const normalized = tagName.toLowerCase();
+    if (normalized === 'br') {
+      return allowedTags.includes('br') && !closing && BREAK_TAG_REGEX.test(_match) ? '\n' : '';
+    }
     if (allowedTags.includes(normalized)) {
       const output = TAG_NORMALIZE_MAP[normalized] || normalized;
       return closing ? `</${output}>` : `<${output}>`;
@@ -68,14 +78,40 @@ export function parseSafeText(content: string, allowedTags: Array<PoFormattingTa
         counters[tag]++;
       }
     } else {
-      fragments.push({
-        text: part,
-        bold: counters.b > 0,
-        italic: counters.i > 0,
-        underline: counters.u > 0
+      const segments = allowedTags.includes('br') ? part.split(LINE_BREAK_REGEX) : [part];
+      segments.forEach((segment, index) => {
+        if (index > 0) {
+          fragments.push({ text: '', bold: false, italic: false, underline: false, lineBreak: true });
+        }
+        if (segment) {
+          fragments.push({
+            text: segment,
+            bold: counters.b > 0,
+            italic: counters.i > 0,
+            underline: counters.u > 0
+          });
+        }
       });
     }
   }
 
   return fragments;
+}
+
+const HELP_BREAK_REGEX = /<br\s*\/?>|\r\n|\r|\n/gi;
+
+/**
+ * Divide um texto em linhas usando `\n` ou `<br>` (também `<br/>`, `<br />` e em maiúsculas, sem atributos).
+ *
+ * Nenhuma outra tag é interpretada: o restante do conteúdo permanece como texto puro, para ser exibido via
+ * interpolação (sem `innerHTML`).
+ *
+ * @param content Texto que pode conter quebras de linha.
+ */
+export function splitLineBreaks(content: string): Array<string> {
+  if (!content) {
+    return [];
+  }
+
+  return String(content).split(HELP_BREAK_REGEX);
 }
