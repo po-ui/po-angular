@@ -106,4 +106,71 @@ describe('PoFieldContainerBottomComponent', () => {
       });
     });
   });
+
+  describe('help line breaks:', () => {
+    const getHelp = () => fixture.nativeElement.querySelector('.po-field-container-bottom-help-text span');
+
+    it('should render lines separated by br for \\n and br tags', () => {
+      component.help = 'linha 1\nlinha 2<br>linha 3<BR/>linha 4<br />linha 5';
+      fixture.detectChanges();
+
+      expect(getHelp().querySelectorAll('br').length).toBe(4);
+      expect(getHelp().textContent.replace(/\s+/g, ' ').trim()).toBe('linha 1 linha 2 linha 3 linha 4 linha 5');
+    });
+
+    ['<BR/>', '<br />', '<Br>', '<br/>', '<BR />'].forEach(tag => {
+      it(`should render a br element and not show the tag as text for ${tag}`, () => {
+        component.help = `linha 1${tag}linha 2`;
+        fixture.detectChanges();
+
+        const help = getHelp();
+        expect(help.querySelectorAll('br').length).toBe(1);
+        expect(help.textContent).not.toContain('<');
+        expect(help.textContent.replace(/\s+/g, ' ').trim()).toBe('linha 1 linha 2');
+      });
+    });
+
+    it('should render an empty line for consecutive breaks', () => {
+      component.help = 'a<br><br>b';
+      fixture.detectChanges();
+
+      expect(getHelp().querySelectorAll('br').length).toBe(2);
+    });
+
+    it('should render other tags as text and not create elements', () => {
+      const malicious = '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)>';
+      component.help = malicious;
+      fixture.detectChanges();
+
+      expect(getHelp().querySelectorAll('script, img, br, a').length).toBe(0);
+      expect(getHelp().textContent.trim()).toBe(malicious);
+    });
+
+    it('should render without br when there are no breaks', () => {
+      component.help = 'texto simples';
+      fixture.detectChanges();
+
+      expect(getHelp().querySelectorAll('br').length).toBe(0);
+      expect(getHelp().textContent.trim()).toBe('texto simples');
+    });
+
+    it('should ignore breaks at the edges and keep inner double breaks', () => {
+      component.help = '<br>a<br><br>b\n';
+      expect(component['helpLines']).toEqual(['a', '', 'b']);
+    });
+
+    it('should keep malformed br as text', () => {
+      component.help = 'a<br/ onclick>b';
+      expect(component['helpLines']).toEqual(['a<br/ onclick>b']);
+    });
+
+    it('should return the value set in help and reset lines when empty', () => {
+      component.help = 'a<br>b';
+      expect(component.help).toBe('a<br>b');
+      expect(component['helpLines']).toEqual(['a', 'b']);
+
+      component.help = undefined;
+      expect(component['helpLines']).toEqual([]);
+    });
+  });
 });

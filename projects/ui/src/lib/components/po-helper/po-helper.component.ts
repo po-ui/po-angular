@@ -17,7 +17,7 @@ import { PoPopoverComponent } from '../po-popover/po-popover.component';
 import { parseSafeText, PoTextFragment, PoFormattingTag } from '../../utils/safe-text-parser';
 
 /** Tags de formatação aceitas pelo po-helper. */
-const PO_HELPER_ALLOWED_TAGS: Array<PoFormattingTag> = ['b', 'i', 'u', 'strong', 'em'];
+const PO_HELPER_ALLOWED_TAGS: Array<PoFormattingTag> = ['b', 'i', 'u', 'strong', 'em', 'br'];
 /**
  * @docsExtends PoHelperBaseComponent
  *

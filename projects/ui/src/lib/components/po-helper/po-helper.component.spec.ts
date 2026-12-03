@@ -610,6 +610,60 @@ describe('PoHelperComponent', () => {
     });
   });
 
+  describe('contentFragments with line breaks:', () => {
+    const getContent = () => fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+
+    it('should return line break fragments for \\n and br tags', () => {
+      fixture.componentRef.setInput('p-helper', { content: 'a\nb<br>c<BR/>d<br />e', type: 'help' });
+      const fragments = component['contentFragments']();
+
+      expect(fragments.filter(f => f.lineBreak).length).toBe(4);
+      expect(fragments.filter(f => !f.lineBreak).map(f => f.text)).toEqual(['a', 'b', 'c', 'd', 'e']);
+    });
+
+    ['<BR/>', '<br />', '<Br>'].forEach(tag => {
+      it(`should render a br element and not show the tag as text for ${tag}`, () => {
+        fixture.componentRef.setInput('p-helper', { content: `a${tag}b`, type: 'help' });
+        fixture.detectChanges();
+
+        const content = getContent();
+        expect(content.querySelectorAll('br').length).toBe(1);
+        expect(content.textContent).not.toContain('<');
+      });
+    });
+
+    it('should render br elements in the popover and keep formatting', () => {
+      fixture.componentRef.setInput('p-helper', { content: '<b>a</b><br><br><i>b</i>\nc', type: 'help' });
+      fixture.detectChanges();
+
+      const content = getContent();
+      expect(content.querySelectorAll('br').length).toBe(3);
+      expect(content.querySelectorAll('.po-text-bold').length).toBe(1);
+      expect(content.querySelectorAll('.po-text-italic').length).toBe(1);
+      expect(content.textContent).not.toContain('<br');
+    });
+
+    it('should not create elements from malicious tags', () => {
+      fixture.componentRef.setInput('p-helper', {
+        content:
+          '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">x</a>',
+        type: 'help'
+      });
+      fixture.detectChanges();
+
+      const content = getContent();
+      expect(content.querySelectorAll('script, img, br, a').length).toBe(0);
+      expect(content.textContent).toBe('alert(1)x');
+    });
+
+    it('should not render br when there are no line breaks', () => {
+      fixture.componentRef.setInput('p-helper', { content: 'texto <b>simples</b>', type: 'help' });
+      fixture.detectChanges();
+
+      expect(getContent().querySelectorAll('br').length).toBe(0);
+    });
+  });
+
   describe('executeCustomAction:', () => {
     it('should call action function from customAction', () => {
       const actionSpy = jasmine.createSpy('action');

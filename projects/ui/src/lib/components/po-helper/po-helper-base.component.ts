@@ -71,7 +71,7 @@ export class PoHelperBaseComponent {
    *
    * Aceita uma string simples (exibida como conteúdo) ou um objeto do tipo `PoHelperOptions` para configuração avançada:
    * - `title`: Título do popover.
-   * - `content`: Conteúdo explicativo exibido no popover.
+   * - `content`: Conteúdo explicativo exibido no popover. Aceita as tags `<b>`, `<strong>`, `<i>`, `<em>` e `<u>` e quebras de linha com `\n` ou `<br>`. As demais tags são removidas.
    * - `type`: Tipo do ícone (`help` ou `info`).
    * - `eventOnClick`: Função chamada ao clicar no ícone.
    * - `footerAction`: Objeto com `label` e `action` para ação customizada no rodapé do popover.

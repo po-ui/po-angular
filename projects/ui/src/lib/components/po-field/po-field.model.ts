@@ -45,7 +45,11 @@ export abstract class PoFieldModel<T> implements ControlValueAccessor {
   /** Nome do componente. */
   @Input('name') name: string;
 
-  /** Texto de apoio para o campo. */
+  /**
+   * Texto de apoio para o campo.
+   *
+   * Para quebrar linhas utilize `\n` ou `<br>`. Qualquer outra tag HTML é exibida como texto.
+   */
   @Input('p-help') help: string;
 
   /**
