@@ -44,7 +44,9 @@ export default defineConfig({
     // PW_STATIC=1: serve o build já pronto (`ng build visual-harness`) em vez do dev-server; mais leve e rápido.
     command: process.env.PW_STATIC
       ? `python3 -m http.server ${PORT} --bind 127.0.0.1 --directory dist/visual-harness/browser`
-      : 'npx ng serve visual-harness',
+      : // A grade vai na query string (`rows` em JSON, dezenas de KB): sem isto o dev-server do Vite responde 431
+        // (limite padrão de 16 KB do Node para a linha de requisição + cabeçalhos).
+        'NODE_OPTIONS=--max-http-header-size=1048576 npx ng serve visual-harness',
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000
