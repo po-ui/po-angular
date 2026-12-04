@@ -1,9 +1,10 @@
-import { Component, Directive, inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, Directive, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 
 import { PoButtonModule } from '../../../projects/ui/src/lib/components/po-button';
 import { PoButtonGroupModule } from '../../../projects/ui/src/lib/components/po-button-group';
+import { PoDropdownComponent, PoDropdownModule } from '../../../projects/ui/src/lib/components/po-dropdown';
 import { PoCheckboxModule } from '../../../projects/ui/src/lib/components/po-field/po-checkbox/po-checkbox.module';
 import { PoCheckboxGroupModule } from '../../../projects/ui/src/lib/components/po-field/po-checkbox-group/po-checkbox-group.module';
 import { PoTableComponent, PoTableModule } from '../../../projects/ui/src/lib/components/po-table';
@@ -14,6 +15,24 @@ import { PoThemeTypeEnum } from '../../../projects/ui/src/lib/services/po-theme/
 function withDisabledWhen(item: any): any {
   const prop = item.disabledWhen;
   return prop ? { ...item, disabled: (row: any) => !!row[prop] } : item;
+}
+
+/** Ação vazia em cada item (e subitem) do menu. */
+function withNoopAction(item: any): any {
+  return { action: () => {}, ...item, subItems: item.subItems?.map(withNoopAction) };
+}
+
+/** Abre o menu do po-dropdown quando a célula pede (`open: true`), sem clique (ver célula 'dropdown'). */
+@Directive({ selector: 'po-dropdown[harnessDropdown]' })
+class HarnessDropdownDirective implements AfterViewInit {
+  @Input() harnessDropdown: any;
+  private readonly dropdown = inject(PoDropdownComponent);
+
+  ngAfterViewInit(): void {
+    // abre só com as fontes carregadas: o popup mede a própria largura ao abrir, e em bottom-right/top-right a
+    // posição depende dela (aberto com a fonte reserva, ficava alguns px fora do lugar em parte das execuções)
+    if (this.harnessDropdown.open) document.fonts.ready.then(() => this.dropdown.toggleDropdown());
+  }
 }
 
 /**
@@ -60,11 +79,18 @@ class HarnessTableDirective implements OnInit {
  *                               em coluna link ou ação = desabilita quando row[prop] é verdadeiro; ações e colunas
  *                               link ganham `action` vazia (link sem action nem URL não desenha nada).
  *                               Coluna `cellTemplate` usa o template <strong> do harness.
+ *  - 'dropdown':                {label, size, disabled, position, actions: [PoDropdownAction], open, padding}
+ *                               `padding` (CSS) em volta do gatilho: afasta-o da borda (testes de p-position).
+ *                               `open: true` abre o menu pela diretiva harnessDropdown (toggleDropdown() depois da
+ *                               renderização, sem clique: um clique fecharia os outros dropdowns abertos da grade).
+ *                               Ações ganham `action` vazia. O menu é `position: fixed` (po-popup): a célula precisa
+ *                               de `width`/`cellHeight` que caibam o menu, e o viewport do spec precisa conter o #stage.
  *  - allowOverflow: true = a célula corta conteúdo de propósito (rolagem interna do p-height, reticências); o
  *                   assertGridNotClipped não confere os elementos de dentro dela, só a célula.
  * Comuns a todas:
  *  - caption:       legenda visível (2 linhas, "\n"); faz parte do snapshot.
  *  - width:         largura fixa em px. Sem ela a célula cresce com o conteúdo.
+ *  - cellHeight:    altura fixa em px (ex.: espaço para um menu aberto em position: fixed).
  *  - force:         'hover' | 'focus' | 'active' — estado forçado pelo teste via CDP (CSS.forcePseudoState).
  *  - forceSelector: seletor CSS (dentro da célula) dos elementos que recebem o estado forçado. Padrão: 'button'.
  * Para um componente novo: importe o módulo, acrescente um bloco no @switch e documente a célula acima.
@@ -78,7 +104,9 @@ class HarnessTableDirective implements OnInit {
     PoCheckboxModule,
     PoCheckboxGroupModule,
     PoTableModule,
-    HarnessTableDirective
+    HarnessTableDirective,
+    PoDropdownModule,
+    HarnessDropdownDirective
   ],
   template: `
     <div id="stage">
@@ -91,6 +119,7 @@ class HarnessTableDirective implements OnInit {
               [attr.data-force]="cell.force"
               [attr.data-force-selector]="cell.forceSelector"
               [attr.data-allow-overflow]="cell.allowOverflow"
+              [style.height.px]="cell.cellHeight"
             >
               <div class="caption">{{ cell.caption }}</div>
               @switch (cell.component) {
@@ -162,6 +191,18 @@ class HarnessTableDirective implements OnInit {
                     </ng-template>
                   </po-table>
                 }
+                @case ('dropdown') {
+                  <div [style.padding]="cell.padding">
+                    <po-dropdown
+                      [harnessDropdown]="cell"
+                      [p-label]="cell.label"
+                      [p-size]="cell.size"
+                      [p-disabled]="cell.disabled"
+                      [p-position]="cell.position"
+                      [p-actions]="cell.actions"
+                    ></po-dropdown>
+                  </div>
+                }
                 @default {
                   <po-button
                     [p-kind]="cell.kind"
@@ -222,6 +263,9 @@ class HarnessComponent {
           columns: cell.columns?.map((c: any) => withDisabledWhen(c.type === 'link' ? { action: () => {}, ...c } : c)),
           actions: cell.actions?.map((a: object) => withDisabledWhen({ action: () => {}, ...a }))
         };
+      }
+      if (cell.component === 'dropdown') {
+        return { ...cell, actions: (cell.actions ?? []).map(withNoopAction) };
       }
       return cell.items ? { ...cell, items: cell.items.map((i: object) => ({ action: () => {}, ...i })) } : cell;
     })
