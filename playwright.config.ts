@@ -14,7 +14,8 @@ export default defineConfig({
   // então não some. Medido: ~1 falha em ~2000 execuções por timeout de estabilidade do screenshot no glow.
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : 4,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  // html sempre (local e CI) em playwright-report/; abra com `npm run visual:report`.
+  reporter: [['list'], ['html', { open: 'never' }]],
   expect: {
     // threshold: 0 = tolerância zero de cor por pixel (o padrão 0.2 deixava passar opacity .9 no hover).
     // timeout 30 s: os grids com glow (72 botões animados) levam mais de 5 s para estabilizar, e mais ainda com 4 grids em paralelo.

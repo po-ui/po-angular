@@ -34,7 +34,7 @@ Por que grade, e não um teste por combinação: [docs/decisions.md](docs/decisi
 npm install --legacy-peer-deps
 npx playwright install chromium
 npm run visual:test      # sobe o harness sozinho (porta 4300)
-npm run visual:report    # abre o relatório HTML
+npm run visual:report    # abre o relatório HTML da última execução (playwright-report/)
 
 # mais rápido (sem dev-server): build uma vez e serve estático
 npx ng build visual-harness && PW_STATIC=1 npm run visual:test
