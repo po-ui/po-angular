@@ -1,11 +1,13 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 
 import { of } from 'rxjs';
 
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { PoNumberComponent } from '../../../po-field/po-number/po-number.component';
 import { PoDynamicModule } from '../../po-dynamic.module';
 import { PoDynamicFormField } from '../interfaces/po-dynamic-form-field.interface';
 import { PoDynamicFormFieldsBaseComponent } from './po-dynamic-form-fields-base.component';
@@ -933,6 +935,34 @@ describe('PoDynamicFormFieldsComponent: ', () => {
       fixture.detectChanges();
 
       expect(nativeElement.querySelector('po-number')).toBeTruthy();
+    });
+
+    it('should pass `integer` to the `po-number` component as `p-integer`', () => {
+      component.fields = [{ property: 'age', type: 'number', integer: true }];
+
+      component.ngOnChanges({
+        fields: new SimpleChange(null, component.fields, true)
+      });
+
+      fixture.detectChanges();
+
+      const poNumber = fixture.debugElement.query(By.directive(PoNumberComponent)).componentInstance;
+
+      expect(poNumber.integer()).toBe(true);
+    });
+
+    it('should keep `p-integer` as `false` in the `po-number` component if `integer` is not defined', () => {
+      component.fields = [{ property: 'age', type: 'number' }];
+
+      component.ngOnChanges({
+        fields: new SimpleChange(null, component.fields, true)
+      });
+
+      fixture.detectChanges();
+
+      const poNumber = fixture.debugElement.query(By.directive(PoNumberComponent)).componentInstance;
+
+      expect(poNumber.integer()).toBe(false);
     });
 
     it('should create a `po-datepicker` component if type is `date`', () => {
