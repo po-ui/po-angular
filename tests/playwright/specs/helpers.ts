@@ -85,6 +85,9 @@ export async function assertGridNotClipped(page: Page): Promise<void> {
       const cr = cell.getBoundingClientRect();
       if (cr.right > sr.right + 1 || cr.bottom > sr.bottom + 1) out.push(`célula fora do #stage: ${caption}`);
       if (cell.scrollWidth > cell.clientWidth + 1) out.push(`célula rola na horizontal: ${caption}`);
+      // célula que corta conteúdo de propósito (allowOverflow: rolagem interna do p-height, reticências do po-table):
+      // só valem as checagens da célula acima
+      if (cell.dataset.allowOverflow === 'true') return;
       for (const el of Array.from(cell.querySelectorAll<HTMLElement>('*'))) {
         const r = el.getBoundingClientRect();
         // decorativos (aria-hidden, ex.: pontos do glow, posicionados por offset-path) não contam

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, Directive, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 
@@ -6,9 +6,31 @@ import { PoButtonModule } from '../../../projects/ui/src/lib/components/po-butto
 import { PoButtonGroupModule } from '../../../projects/ui/src/lib/components/po-button-group';
 import { PoCheckboxModule } from '../../../projects/ui/src/lib/components/po-field/po-checkbox/po-checkbox.module';
 import { PoCheckboxGroupModule } from '../../../projects/ui/src/lib/components/po-field/po-checkbox-group/po-checkbox-group.module';
+import { PoTableComponent, PoTableModule } from '../../../projects/ui/src/lib/components/po-table';
 import { PoThemeService } from '../../../projects/ui/src/lib/services/po-theme/po-theme.service';
 import { poThemeDefaultDeprecated } from '../../../projects/ui/src/lib/services/po-theme/index';
 import { PoThemeTypeEnum } from '../../../projects/ui/src/lib/services/po-theme/enum/po-theme-type.enum';
+
+function withDisabledWhen(item: any): any {
+  const prop = item.disabledWhen;
+  return prop ? { ...item, disabled: (row: any) => !!row[prop] } : item;
+}
+
+/**
+ * Liga no po-table o que não dá para ligar por binding sem mudar o padrão do componente:
+ * p-container só quando a célula pede (ligado com undefined vira 'border') e um ouvinte de p-show-more (o botão
+ * "carregar mais" só aparece com alguém ouvindo).
+ */
+@Directive({ selector: 'po-table[harnessTable]' })
+class HarnessTableDirective implements OnInit {
+  @Input() harnessTable: any;
+  private readonly table = inject(PoTableComponent);
+
+  ngOnInit(): void {
+    if (this.harnessTable.container) this.table.container = this.harnessTable.container;
+    if (this.harnessTable.showMore) this.table.showMore.subscribe(() => {});
+  }
+}
 
 /**
  * Harness de regressão visual: renderiza uma GRADE de células (um componente por célula) dentro de #stage.
@@ -25,6 +47,21 @@ import { PoThemeTypeEnum } from '../../../projects/ui/src/lib/services/po-theme/
  *                               {size, options: [{label, value, disabled}], value: array de values marcados (ou, com
  *                                indeterminate, objeto {value: true|false|null}), indeterminate, columns, label,
  *                                labelWrap, compactLabel, help, helper, required, showRequired, optional, disabled}
+ *  - 'table':                   {columns, items, spacing, height, striped, textWrap, sort, selectable, singleSelect,
+ *                                hideSelectAll, hideColumnsManager, hideDetail, actions, actionRight,
+ *                                loading, showMore, showMoreDisabled, loadingShowMore, container}
+ *                               Padrões do harness (diferentes do componente, para o quadro não mudar sozinho):
+ *                               hideColumnsManager e hideTableSearch = true.
+ *                               actions = [] quando a célula não tem (o padrão do componente; undefined quebra o
+ *                               detalhe em columnCountForMasterDetail).
+ *                               `container` e `showMore` vão pela diretiva harnessTable: sem ela o p-container
+ *                               ligado com undefined vira 'border' e o botão "carregar mais" só aparece com
+ *                               alguém ouvindo (p-show-more). Funções viram campos de dado: `disabledWhen: 'prop'`
+ *                               em coluna link ou ação = desabilita quando row[prop] é verdadeiro; ações e colunas
+ *                               link ganham `action` vazia (link sem action nem URL não desenha nada).
+ *                               Coluna `cellTemplate` usa o template <strong> do harness.
+ *  - allowOverflow: true = a célula corta conteúdo de propósito (rolagem interna do p-height, reticências); o
+ *                   assertGridNotClipped não confere os elementos de dentro dela, só a célula.
  * Comuns a todas:
  *  - caption:       legenda visível (2 linhas, "\n"); faz parte do snapshot.
  *  - width:         largura fixa em px. Sem ela a célula cresce com o conteúdo.
@@ -34,7 +71,15 @@ import { PoThemeTypeEnum } from '../../../projects/ui/src/lib/services/po-theme/
  */
 @Component({
   selector: 'harness-root',
-  imports: [FormsModule, PoButtonModule, PoButtonGroupModule, PoCheckboxModule, PoCheckboxGroupModule],
+  imports: [
+    FormsModule,
+    PoButtonModule,
+    PoButtonGroupModule,
+    PoCheckboxModule,
+    PoCheckboxGroupModule,
+    PoTableModule,
+    HarnessTableDirective
+  ],
   template: `
     <div id="stage">
       <div class="grid" [style.gridTemplateColumns]="columns">
@@ -45,6 +90,7 @@ import { PoThemeTypeEnum } from '../../../projects/ui/src/lib/services/po-theme/
               [style.width.px]="cell.width"
               [attr.data-force]="cell.force"
               [attr.data-force-selector]="cell.forceSelector"
+              [attr.data-allow-overflow]="cell.allowOverflow"
             >
               <div class="caption">{{ cell.caption }}</div>
               @switch (cell.component) {
@@ -88,6 +134,33 @@ import { PoThemeTypeEnum } from '../../../projects/ui/src/lib/services/po-theme/
                     [p-disabled]="cell.disabled"
                     [disabled]="cell.disabled"
                   ></po-checkbox-group>
+                }
+                @case ('table') {
+                  <po-table
+                    [harnessTable]="cell"
+                    [p-columns]="cell.columns"
+                    [p-items]="cell.items"
+                    [p-spacing]="cell.spacing"
+                    [p-height]="cell.height"
+                    [p-striped]="cell.striped"
+                    [p-text-wrap]="cell.textWrap"
+                    [p-sort]="cell.sort"
+                    [p-selectable]="cell.selectable"
+                    [p-single-select]="cell.singleSelect"
+                    [p-hide-select-all]="cell.hideSelectAll"
+                    [p-hide-columns-manager]="cell.hideColumnsManager ?? true"
+                    [p-hide-table-search]="true"
+                    [p-hide-detail]="cell.hideDetail"
+                    [p-actions]="cell.actions ?? []"
+                    [p-actions-right]="cell.actionRight"
+                    [p-loading]="cell.loading"
+                    [p-show-more-disabled]="cell.showMoreDisabled"
+                    [p-loading-show-more]="cell.loadingShowMore"
+                  >
+                    <ng-template p-table-cell-template let-row="row" let-column="column">
+                      <strong>{{ row[column.property] }}</strong>
+                    </ng-template>
+                  </po-table>
                 }
                 @default {
                   <po-button
@@ -139,11 +212,19 @@ class HarnessComponent {
   private readonly params = new URLSearchParams(location.search);
   private readonly theme = this.params.get('theme') ?? 'light';
 
-  // itens de grupo ganham `action` uma única vez (array novo a cada ciclo quebraria o p-buttons)
+  // itens de grupo ganham `action` uma única vez (array novo a cada ciclo quebraria o p-buttons);
+  // na tabela, `disabledWhen` vira a função `disabled` (colunas link e ações)
   readonly rows = JSON.parse(this.params.get('rows') ?? '[]').map((row: Array<any>) =>
-    row.map(cell =>
-      cell.items ? { ...cell, items: cell.items.map((i: object) => ({ action: () => {}, ...i })) } : cell
-    )
+    row.map(cell => {
+      if (cell.component === 'table') {
+        return {
+          ...cell,
+          columns: cell.columns?.map((c: any) => withDisabledWhen(c.type === 'link' ? { action: () => {}, ...c } : c)),
+          actions: cell.actions?.map((a: object) => withDisabledWhen({ action: () => {}, ...a }))
+        };
+      }
+      return cell.items ? { ...cell, items: cell.items.map((i: object) => ({ action: () => {}, ...i })) } : cell;
+    })
   );
   // colunas = nº de células da 1ª linha
   readonly columns = `repeat(${this.rows[0]?.length ?? 1}, max-content)`;
