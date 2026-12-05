@@ -182,6 +182,44 @@ describe('PoUploadBaseComponent:', () => {
       expect(parseFiles).toHaveBeenCalled();
     });
 
+    it('writeValue: should call `markForCheck` when value is filled', () => {
+      const files: any = [{ name: 'file' }];
+      spyOn(component, <any>'parseFiles').and.returnValue(files);
+      const markForCheck = spyOn(component['cd'], 'markForCheck');
+
+      component.writeValue(files);
+
+      expect(markForCheck).toHaveBeenCalled();
+    });
+
+    it('writeValue: should set `currentFiles` to undefined and call `markForCheck` when value is empty', () => {
+      const markForCheck = spyOn(component['cd'], 'markForCheck');
+
+      [null, undefined, '', []].forEach(value => {
+        component.currentFiles = <any>[{ name: 'file' }];
+        markForCheck.calls.reset();
+
+        component.writeValue(value);
+
+        expect(component.currentFiles).toBeUndefined();
+        expect(markForCheck).toHaveBeenCalled();
+      });
+    });
+
+    it('writeValue: shouldn`t emit model changes when called with empty value more than once', () => {
+      const onModelChange = jasmine.createSpy('onModelChange');
+      component.registerOnChange(onModelChange);
+      spyOn(component.ngModelChange, 'emit');
+      component.currentFiles = <any>[{ name: 'file' }];
+
+      component.writeValue(null);
+      component.writeValue(null);
+
+      expect(component.currentFiles).toBeUndefined();
+      expect(onModelChange).not.toHaveBeenCalled();
+      expect(component.ngModelChange.emit).not.toHaveBeenCalled();
+    });
+
     describe('isExceededFileLimit:', () => {
       beforeEach(() => {
         component.isMultiple = true;
