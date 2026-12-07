@@ -15,9 +15,9 @@ import {
 
 import { PoLanguageService } from '../../../services/po-language/po-language.service';
 import { convertToBoolean, updateTooltip } from '../../../utils/util';
-import { splitTextLines } from '../../../utils/safe-text-parser';
 import { PoHelperComponent, PoHelperOptions } from '../../po-helper';
 import { poFieldContainerLiterals } from './po-field-container-literals';
+import { PoFieldContainerHelpBase } from './po-field-container-help.directive';
 
 /**
  * @docsPrivate
@@ -30,7 +30,7 @@ import { poFieldContainerLiterals } from './po-field-container-literals';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
-export class PoFieldContainerComponent implements OnInit, OnChanges {
+export class PoFieldContainerComponent extends PoFieldContainerHelpBase implements OnInit, OnChanges {
   @ViewChild('labelEl', { read: ElementRef }) labelEl!: ElementRef<HTMLElement>;
   @ViewChild('helperEl', { read: PoHelperComponent, static: false }) helperEl?: PoHelperComponent;
 
@@ -42,21 +42,6 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
 
   /** Label do campo. */
   @Input('p-label') label?: string;
-
-  /** Texto de apoio do campo. */
-  set help(value: string) {
-    this._help = value;
-    this.helpLines = splitTextLines(value);
-  }
-  @Input('p-help')
-  get help(): string {
-    return this._help;
-  }
-
-  /** Linhas do texto de apoio, separadas por `\n` ou `<br>`. */
-  protected helpLines: Array<string> = [];
-
-  private _help: string;
 
   /** Configurações do ícone de ajuda adicional vínculado ao label. */
   poHelperComponent = input<PoHelperOptions>(undefined, { alias: 'p-helper' });
@@ -123,6 +108,7 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
   compactLabel = input<boolean, unknown>(false, { alias: 'p-compact-label', transform: convertToBoolean });
 
   constructor(private readonly cdr: ChangeDetectorRef) {
+    super();
     const languageService = inject(PoLanguageService);
 
     const language = languageService.getShortLanguage();
