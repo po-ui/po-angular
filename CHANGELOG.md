@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [21.40.0](https://github.com/po-ui/po-angular/compare/v21.39.0...v21.40.0) (2026-12-07)
+
+
+### Features
+
+* **calendar:** mantém foco do tab ao fechar calendário ([b814d4c](https://github.com/po-ui/po-angular/commit/b814d4c199cf489a8708042f29b471095a3bba73))
+* **datepicker:** suporta emissão de p-change-model com reactive forms ([d91c723](https://github.com/po-ui/po-angular/commit/d91c7237d21a865e92a7210642895faf0a96751d))
+* **number:** adiciona propriedade p-integer ([cbe1be6](https://github.com/po-ui/po-angular/commit/cbe1be68e3013cf9140885b99de413b86e7c7df9))
+* **search:** atualiza a exibição do seletor ao alterar o filtro ([99f60fb](https://github.com/po-ui/po-angular/commit/99f60fb3b61431b0f0b17c246f2f115a19829fbf))
+
+
+### Bug Fixes
+
+* **datepicker:** evita sobrescrever o model com valor vazio agendado ([2db1f52](https://github.com/po-ui/po-angular/commit/2db1f52602c5a60c677f454edf00c1d3baf924d2))
+
 ## [21.39.0](https://github.com/po-ui/po-angular/compare/v21.38.0...v21.39.0) (2026-11-30)
 
 
