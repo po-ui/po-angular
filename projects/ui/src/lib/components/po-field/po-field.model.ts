@@ -18,6 +18,7 @@ export abstract class PoFieldModel<T> implements ControlValueAccessor {
    * @description
    * Exibe um ícone de ajuda adicional, com o texto desta propriedade sendo passado para o popover do componente `po-helper`.
    * **Como boa prática, indica-se utilizar um texto com até 140 caracteres.**
+   * Aceita quebras de linha com `\n` ou `<br>`, da mesma forma que o `content` de `p-helper`.
    * > Requer um recuo mínimo de 8px se o componente estiver próximo à lateral da tela.
    *
    * > Essa propriedade está **depreciada** e será removida na versão `23.x.x`. Recomendamos utilizar a propriedade `p-helper` que oferece mais recursos e flexibilidade.
