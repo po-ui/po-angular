@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [19.39.30](https://github.com/po-ui/po-angular/compare/v19.39.29...v19.39.30) (2026-12-07)
+
+
+### Bug Fixes
+
+* **datepicker:** evita sobrescrever o model com valor vazio agendado ([690b30e](https://github.com/po-ui/po-angular/commit/690b30ea114d5925031ad32fc38c0a27a5c20fdc))
+
 ### [19.39.29](https://github.com/po-ui/po-angular/compare/v19.39.28...v19.39.29) (2026-11-30)
 
 
