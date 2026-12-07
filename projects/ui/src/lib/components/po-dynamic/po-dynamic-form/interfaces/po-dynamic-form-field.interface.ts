@@ -244,7 +244,11 @@ export interface PoDynamicFormField extends PoDynamicField {
   /** Desabilita o campo caso informar o valor *true*. */
   disabled?: boolean;
 
-  /** Texto de ajuda. */
+  /**
+   * Texto de ajuda.
+   *
+   * Aceita quebras de linha com `\n` ou `<br>`, da mesma forma que o `content` de `p-helper`.
+   */
   help?: string;
 
   /** Texto simples que será apresentado como auxílio ao campo ou objeto com as definições do po-helper. */
