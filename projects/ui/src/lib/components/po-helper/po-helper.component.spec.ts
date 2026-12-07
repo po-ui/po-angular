@@ -604,8 +604,61 @@ describe('PoHelperComponent', () => {
       expect(fragments[1]).toEqual({ text: ' text', bold: false, italic: false, underline: false });
     });
 
+    it('should generate line breaks for `\\n` and `<br>` and render `<br>` elements in the popover', () => {
+      fixture.componentRef.setInput('p-helper', { content: 'A\nB<br>C<br/><br />D<BR>E', type: 'info' });
+      fixture.detectChanges();
+      const fragments = component['contentFragments']();
+      expect(fragments.filter(f => f.lineBreak).length).toBe(5);
+      expect(fragments.filter(f => !f.lineBreak).map(f => f.text)).toEqual(['A', 'B', 'C', 'D', 'E']);
+
+      const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+      expect(content.querySelectorAll('br').length).toBe(5);
+      expect(content.textContent).not.toContain('<br');
+      expect(content.textContent).toMatch(/A\s+B\s+C\s+D\s+E/);
+    });
+
+    it('should not render line breaks at the edges of the content and keep inner ones', () => {
+      fixture.componentRef.setInput('p-helper', { content: '\r\n <br><b>A</b>\n\nB<br> \n', type: 'info' });
+      fixture.detectChanges();
+      const fragments = component['contentFragments']();
+      expect(fragments.map(f => (f.lineBreak ? '|' : f.text))).toEqual(['A', '|', '|', 'B']);
+      expect(fragments[0].bold).toBeTrue();
+      const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+      expect(content.querySelectorAll('br').length).toBe(2);
+    });
+    it('should return no fragments for content with only breaks', () => {
+      fixture.componentRef.setInput('p-helper', { content: '\n<br> \n', type: 'info' });
+      expect(component['contentFragments']()).toEqual([]);
+    });
+    it('should keep lines separated by whitespace in `textContent` for screen readers', () => {
+      fixture.componentRef.setInput('p-helper', { content: '<b>A</b><br>B\nC<br><br>D', type: 'info' });
+      fixture.detectChanges();
+
+      const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+      expect(content.textContent).toMatch(/A\s+B\s+C\s+D/);
+      expect(content.textContent).not.toMatch(/AB|BC|CD/);
+    });
+
+    it('should not create elements nor execute scripts from unsupported tags', () => {
+      fixture.componentRef.setInput('p-helper', {
+        content:
+          '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">l</a>',
+        type: 'info'
+      });
+      fixture.detectChanges();
+      const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+      expect(content.querySelectorAll('script, img, a, br').length).toBe(0);
+      expect(content.textContent.trim()).toBe('alert(1)l');
+    });
+
     it('should return empty array when helper content is empty', () => {
       fixture.componentRef.setInput('p-helper', { content: '', type: 'info' });
+      expect(component['contentFragments']()).toEqual([]);
+    });
+
+    it('should return empty array when helper object has no content property (undefined content uses ?? "")', () => {
+      const optionsWithoutContent: PoHelperOptions = { type: 'info' };
+      fixture.componentRef.setInput('p-helper', optionsWithoutContent);
       expect(component['contentFragments']()).toEqual([]);
     });
   });

@@ -322,7 +322,15 @@ export abstract class PoUploadBaseComponent implements ControlValueAccessor, Val
    */
   compactLabel = input<boolean, unknown>(false, { alias: 'p-compact-label', transform: convertToBoolean });
 
-  /** Texto de apoio para o campo. */
+  /**
+   * @description
+   *
+   * Texto de apoio para o campo.
+   *
+   * Para quebrar linhas, utilize `\n` ou a tag `<br>` (também aceita `<br/>` e `<br />`).
+   * Duas quebras seguidas geram uma linha em branco.
+   * Qualquer outra tag HTML é exibida como texto.
+   */
   @Input('p-help') help?: string;
 
   /** URL que deve ser feita a requisição com os arquivos selecionados. */
