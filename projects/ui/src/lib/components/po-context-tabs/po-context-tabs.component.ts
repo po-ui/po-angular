@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { PoTabComponent, PoTabsComponent } from '../po-tabs';
 
 /**
@@ -44,10 +44,13 @@ import { PoTabComponent, PoTabsComponent } from '../po-tabs';
  *  <file name="sample-po-context-tabs-business-conf/sample-po-context-tabs-business-conf.component.html"> </file>
  *  <file name="sample-po-context-tabs-business-conf/sample-po-context-tabs-business-conf.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory navigation
  */
 @Component({
   selector: 'po-context-tabs',
   templateUrl: './po-context-tabs.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoContextTabsComponent extends PoTabsComponent {

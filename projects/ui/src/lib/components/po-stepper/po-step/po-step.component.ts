@@ -1,4 +1,12 @@
-import { AfterContentInit, Component, ElementRef, Input, TemplateRef, inject } from '@angular/core';
+import {
+  AfterContentInit,
+  Component,
+  ElementRef,
+  Input,
+  TemplateRef,
+  inject,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { uuid } from '../../../utils/util';
@@ -41,10 +49,13 @@ import { PoStepperStatus } from '../enums/po-stepper-status.enum';
  *
  * Acesse a [documentação do `po-stepper`](/documentation/po-stepper) para ter mais informações sobre o seu funcionamento
  * e exemplos de uso.
+ *
+ * @docsParent po-stepper
  */
 @Component({
   selector: 'po-step',
   templateUrl: 'po-step.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoStepComponent implements AfterContentInit {

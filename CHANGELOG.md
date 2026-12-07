@@ -2,6 +2,63 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [22.2.0](https://github.com/po-ui/po-angular/compare/v22.1.0...v22.2.0) (2026-11-30)
+
+
+Compatibilidade com @po-ui/ng-components@21.40.0
+
+
+
+## [22.1.0](https://github.com/po-ui/po-angular/compare/v22.0.0...v22.1.0) (2026-11-30)
+
+
+Compatibilidade com @po-ui/ng-components@21.39.0
+
+
+## [22.0.0](https://github.com/po-ui/po-angular/compare/v21.38.0...v22.0.0) (2026-11-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schematics:** removidos os schematics de ng generate de páginas
+
+Os comandos "ng generate @po-ui/ng-templates:po-page-*" e
+"ng generate @po-ui/ng-components:po-page-*" para geração de páginas
+deixam de existir. A alternativa recomendada passa a ser o uso do
+MCP do PO UI para geração de páginas e componentes, conforme a
+documentação em https://po-ui.io/documentation/ia-tools-mcp.
+
+* **gauge:** removido componente po-gauge
+
+O componente po-gauge foi removido por completo da biblioteca.
+Utilize o po-chart com type=gauge como alternativa. A migração pode
+ser aplicada automaticamente via ng update do PO UI para a v22.
+
+Antes:
+<po-gauge [p-value]="72" [p-ranges]="ranges"></po-gauge>
+
+Depois:
+<po-chart
+  p-type="gauge"
+  [p-options]="gaugeOptions"
+  [p-series]="gaugeSeries"
+></po-chart>
+
+### Features
+
+* **angular:** atualiza projeto para o Angular 22 ([8b19e41](https://github.com/po-ui/po-angular/commit/8b19e41ff40361f90cf98ce7204e96e8610a4750))
+* **button:** adiciona kind glow ([def8e8f](https://github.com/po-ui/po-angular/commit/def8e8f6e02bf07a40b323ff626de40d1a3a63de))
+* **portal:** aprimora experiência do portal com busca, menu e nova home ([450fcc8](https://github.com/po-ui/po-angular/commit/450fcc8429b76f8cc512ed538caf26c8988f8c05))
+* **portal:** aprimora listagem de componentes com previews ao vivo ([e5ef5b5](https://github.com/po-ui/po-angular/commit/e5ef5b5a889a360c666a2021257b8b9865567664))
+* **schematics:** detecta e preserva o nome da classe do App no sidemenu ([fbf4baf](https://github.com/po-ui/po-angular/commit/fbf4bafe8d7764f21c2220461bad0a55691dd6dd))
+* **theme:** implementa novo tema Evo ([409c3e7](https://github.com/po-ui/po-angular/commit/409c3e7afc117af93f86f4c5eafa6ee0bc11355b))
+
+### Code Refactoring
+
+* **theme:** deprecia o tema padrão anterior do PO UI ([935388d](https://github.com/po-ui/po-angular/commit/935388dbffc825274752b7e7c3b7c0b5be514ba4))
+* **gauge:** remove componente po-gauge depreciado ([2add4d7](https://github.com/po-ui/po-angular/commit/2add4d7bbe85a70dc15fd604b66432ab326d4f5c))
+* **schematics:** remove ng generate de páginas e templates ([f6c3fb4](https://github.com/po-ui/po-angular/commit/f6c3fb4cbce7fddca709a9d45cd6c8174f4090aa))
+
 ## [21.40.0](https://github.com/po-ui/po-angular/compare/v21.39.0...v21.40.0) (2026-12-07)
 
 

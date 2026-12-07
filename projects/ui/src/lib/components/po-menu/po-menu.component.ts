@@ -10,7 +10,8 @@ import {
   OnInit,
   Renderer2,
   SimpleChanges,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { NavigationCancel, NavigationEnd, Router } from '@angular/router';
@@ -116,11 +117,14 @@ const poMenuRootLevel = 1;
  *   <file name="sample-po-menu-human-resources/sample-po-menu-human-resources.component.css"> </file>
  *   <file name="sample-po-menu-human-resources/sample-po-menu-human-resources.service.ts"> </file>
  * </example>
+ *
+ * @docsCategory navigation
  */
 @Component({
   selector: 'po-menu',
   templateUrl: './po-menu.component.html',
   providers: [PoMenuItemsService, PoMenuService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoMenuComponent
