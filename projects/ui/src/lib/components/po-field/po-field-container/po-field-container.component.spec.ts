@@ -88,21 +88,53 @@ describe('PoFieldContainerComponent:', () => {
     });
 
     it('should have help', () => {
-      component.help = 'Help de teste';
+      fixture.componentRef.setInput('p-help', 'Help de teste');
       fixture.detectChanges();
 
       expect(fixture.debugElement.nativeElement.innerHTML).toContain('Help de teste');
     });
 
+    it('should render `help` lines with `<br>` for `\\n` and `<br>` and keep other tags as text', () => {
+      fixture.componentRef.setInput('p-help', 'A\nB<br>C<script>x</script>');
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+
+      expect(component.help()).toBe('A\nB<br>C<script>x</script>');
+      expect(el.querySelectorAll('br').length).toBe(2);
+      expect(el.querySelectorAll('script').length).toBe(0);
+      expect(el.textContent).toContain('<script>x</script>');
+    });
+
+    it('should keep `help` lines separated by whitespace in `textContent`', () => {
+      fixture.componentRef.setInput('p-help', 'A\nB<br>C');
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+
+      expect(el.textContent).toMatch(/A\s+B\s+C/);
+      expect(el.textContent).not.toMatch(/AB|BC/);
+    });
+
+    it('should not render blank lines at the edges of `help`', () => {
+      fixture.componentRef.setInput('p-help', '\r\n Texto \n');
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(el.querySelectorAll('br').length).toBe(0);
+    });
+    it('should keep inner and double breaks of `help` while trimming the edges', () => {
+      fixture.componentRef.setInput('p-help', '<br>A<br><br>B<br>');
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(el.querySelectorAll('br').length).toBe(2);
+    });
     it('shouldn`t show `po-field-help` element if `help` is false.', () => {
-      component.help = undefined;
+      fixture.componentRef.setInput('p-help', undefined);
       fixture.detectChanges();
 
       expect(fixture.debugElement.nativeElement.querySelector(fieldHelp)).toBeNull();
     });
 
     it('should show `po-field-help` element if `help` is true.', () => {
-      component.help = 'Text to help';
+      fixture.componentRef.setInput('p-help', 'Text to help');
       fixture.detectChanges();
 
       expect(fixture.debugElement.nativeElement.querySelector(fieldHelp)).toBeTruthy();
@@ -110,7 +142,7 @@ describe('PoFieldContainerComponent:', () => {
 
     it('should show optional property when have optional and have help property', () => {
       component.optional = true;
-      component.help = 'help';
+      fixture.componentRef.setInput('p-help', 'help');
 
       fixture.detectChanges();
 
@@ -129,7 +161,7 @@ describe('PoFieldContainerComponent:', () => {
     it('should show optional property when have optional and have label and help property', () => {
       component.optional = true;
       component.label = 'label';
-      component.help = 'help';
+      fixture.componentRef.setInput('p-help', 'help');
 
       fixture.detectChanges();
 
@@ -139,7 +171,7 @@ describe('PoFieldContainerComponent:', () => {
     it('should not show optional property when optional is true and not have label and not have help property', () => {
       component.optional = true;
       component.label = undefined;
-      component.help = undefined;
+      fixture.componentRef.setInput('p-help', undefined);
 
       fixture.detectChanges();
 
