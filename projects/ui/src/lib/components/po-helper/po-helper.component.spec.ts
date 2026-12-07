@@ -604,6 +604,30 @@ describe('PoHelperComponent', () => {
       expect(fragments[1]).toEqual({ text: ' text', bold: false, italic: false, underline: false });
     });
 
+    it('should generate line breaks for `\\n` and `<br>` and render `<br>` elements in the popover', () => {
+      fixture.componentRef.setInput('p-helper', { content: 'A\nB<br>C<br/><br />D<BR>E', type: 'info' });
+      fixture.detectChanges();
+      const fragments = component['contentFragments']();
+      expect(fragments.filter(f => f.lineBreak).length).toBe(5);
+      expect(fragments.filter(f => !f.lineBreak).map(f => f.text)).toEqual(['A', 'B', 'C', 'D', 'E']);
+
+      const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+      expect(content.querySelectorAll('br').length).toBe(5);
+      expect(content.textContent).not.toContain('<br');
+    });
+
+    it('should not create elements nor execute scripts from unsupported tags', () => {
+      fixture.componentRef.setInput('p-helper', {
+        content:
+          '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">l</a>',
+        type: 'info'
+      });
+      fixture.detectChanges();
+      const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+      expect(content.querySelectorAll('script, img, a, br').length).toBe(0);
+      expect(content.textContent).toBe('alert(1)l');
+    });
+
     it('should return empty array when helper content is empty', () => {
       fixture.componentRef.setInput('p-helper', { content: '', type: 'info' });
       expect(component['contentFragments']()).toEqual([]);

@@ -6,6 +6,8 @@
 /** Fragmento de texto com flags de formatação. */
 export interface PoTextFragment {
   text: string;
+  /** Indica que o fragmento representa uma quebra de linha (o `text` é vazio). */
+  lineBreak?: boolean;
   bold: boolean;
   italic: boolean;
   underline: boolean;
@@ -15,6 +17,8 @@ export interface PoTextFragment {
 export type PoFormattingTag = 'b' | 'i' | 'u' | 'strong' | 'em';
 
 const TAG_NORMALIZE_MAP: Record<string, string> = { strong: 'b', em: 'i' };
+const LINE_BREAK_TAG_REGEX = /<br\s*\/?>/gi;
+const LINE_BREAK_REGEX = /\r\n|\r|\n/;
 const TAG_REGEX = /<(\/?)(\w+)(?:\s[^>]*)?\/?>/gi;
 
 interface TagCounters {
@@ -34,6 +38,29 @@ function sanitizeContent(input: string, allowedTags: Array<PoFormattingTag>): st
   });
 }
 
+function buildFragment(text: string, counters: TagCounters): PoTextFragment {
+  return { text, bold: counters.b > 0, italic: counters.i > 0, underline: counters.u > 0 };
+}
+
+/** Opções do parser de texto seguro. */
+export interface PoSafeTextOptions {
+  /** Converte `\n` e `<br>` (sem atributos) em fragmentos de quebra de linha. */
+  lineBreaks?: boolean;
+}
+
+/**
+ * Divide um texto em linhas, considerando `\n` e `<br>` (`<br/>`, `<br />`, em qualquer caixa) como quebras.
+ * Qualquer outra tag é mantida como texto e nunca interpretada como HTML.
+ *
+ * @param text Texto com possíveis quebras de linha.
+ */
+export function splitTextLines(text: string): Array<string> {
+  if (!text) {
+    return [];
+  }
+  return String(text).replace(LINE_BREAK_TAG_REGEX, '\n').split(LINE_BREAK_REGEX);
+}
+
 /**
  * Faz o parsing seguro de uma string com tags de formatação.
  *
@@ -42,13 +69,19 @@ function sanitizeContent(input: string, allowedTags: Array<PoFormattingTag>): st
  *
  * @param content String com possíveis tags de formatação.
  * @param allowedTags Tags permitidas pelo consumidor.
+ * @param options Opções adicionais, como `lineBreaks` para converter `\n` e `<br>` em quebras de linha.
  */
-export function parseSafeText(content: string, allowedTags: Array<PoFormattingTag>): Array<PoTextFragment> {
+export function parseSafeText(
+  content: string,
+  allowedTags: Array<PoFormattingTag>,
+  options: PoSafeTextOptions = {}
+): Array<PoTextFragment> {
   if (!content) {
     return [];
   }
 
-  const sanitized = sanitizeContent(content, allowedTags);
+  const source = options.lineBreaks ? content.replace(LINE_BREAK_TAG_REGEX, '\n') : content;
+  const sanitized = sanitizeContent(source, allowedTags);
   const fragments: Array<PoTextFragment> = [];
   const counters: TagCounters = { b: 0, i: 0, u: 0 };
   const parts = sanitized.split(/(<\/?[biu]>)/gi);
@@ -67,13 +100,17 @@ export function parseSafeText(content: string, allowedTags: Array<PoFormattingTa
       } else {
         counters[tag]++;
       }
-    } else {
-      fragments.push({
-        text: part,
-        bold: counters.b > 0,
-        italic: counters.i > 0,
-        underline: counters.u > 0
+    } else if (options.lineBreaks) {
+      part.split(LINE_BREAK_REGEX).forEach((line, index) => {
+        if (index > 0) {
+          fragments.push({ text: '', lineBreak: true, bold: false, italic: false, underline: false });
+        }
+        if (line) {
+          fragments.push(buildFragment(line, counters));
+        }
       });
+    } else {
+      fragments.push(buildFragment(part, counters));
     }
   }
 
