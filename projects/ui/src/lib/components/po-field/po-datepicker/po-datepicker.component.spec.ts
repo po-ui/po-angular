@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Component, ElementRef, EventEmitter, SimpleChanges, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, SimpleChanges, ViewChild } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { PoUtils as UtilsFunctions } from '../../../utils/util';
@@ -3417,7 +3417,8 @@ class PoDatepickerReactiveTestComponent {
     <po-datepicker [(ngModel)]="value" name="date" p-label="Data" p-min-date="2020-01-01" p-max-date="2030-12-31">
     </po-datepicker>
   `,
-  standalone: false
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 class PoDatepickerTemplateTestComponent {
   @ViewChild(PoDatepickerComponent, { static: true }) datepicker: PoDatepickerComponent;
