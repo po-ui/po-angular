@@ -23,7 +23,14 @@
   </div>
 
   @if (help) {
-    <div class="po-field-help">{{ help }}</div>
+    <div class="po-field-help">
+      @for (line of helpLines; track $index) {
+        @if (!$first) {
+          <br />
+        }
+        {{ line }}
+      }
+    </div>
   }
 
   <ng-content></ng-content>

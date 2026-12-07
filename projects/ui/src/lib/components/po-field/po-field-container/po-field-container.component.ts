@@ -15,6 +15,7 @@ import {
 
 import { PoLanguageService } from '../../../services/po-language/po-language.service';
 import { convertToBoolean, updateTooltip } from '../../../utils/util';
+import { splitTextLines } from '../../../utils/safe-text-parser';
 import { PoHelperComponent, PoHelperOptions } from '../../po-helper';
 import { poFieldContainerLiterals } from './po-field-container-literals';
 
@@ -43,7 +44,19 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
   @Input('p-label') label?: string;
 
   /** Texto de apoio do campo. */
-  @Input('p-help') help: string;
+  @Input('p-help')
+  set help(value: string) {
+    this._help = value;
+    this.helpLines = splitTextLines(value);
+  }
+  get help(): string {
+    return this._help;
+  }
+
+  /** Linhas do texto de apoio, separadas por `\n` ou `<br>`. */
+  protected helpLines: Array<string> = [];
+
+  private _help: string;
 
   /** Configurações do ícone de ajuda adicional vínculado ao label. */
   poHelperComponent = input<PoHelperOptions>(undefined, { alias: 'p-helper' });

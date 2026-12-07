@@ -94,6 +94,17 @@ describe('PoFieldContainerComponent:', () => {
       expect(fixture.debugElement.nativeElement.innerHTML).toContain('Help de teste');
     });
 
+    it('should render `help` lines with `<br>` for `\\n` and `<br>` and keep other tags as text', () => {
+      component.help = 'A\nB<br>C<script>x</script>';
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+
+      expect(component.help).toBe('A\nB<br>C<script>x</script>');
+      expect(el.querySelectorAll('br').length).toBe(2);
+      expect(el.querySelectorAll('script').length).toBe(0);
+      expect(el.textContent).toContain('<script>x</script>');
+    });
+
     it('shouldn`t show `po-field-help` element if `help` is false.', () => {
       component.help = undefined;
       fixture.detectChanges();

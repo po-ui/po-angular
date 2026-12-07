@@ -12,6 +12,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { PoTooltipDirective } from '../../../../directives';
+import { splitTextLines } from '../../../../utils/safe-text-parser';
 import { convertToBoolean } from '../../../../utils/util';
 import { PoHelperComponent, PoHelperOptions } from '../../../po-helper';
 
@@ -50,7 +51,19 @@ export class PoFieldContainerBottomComponent implements OnChanges {
   @Input('p-error-limit') errorLimit: boolean = false;
 
   /** Texto de apoio do campo. */
-  @Input('p-help') help?: string;
+  @Input('p-help')
+  set help(value: string) {
+    this._help = value;
+    this.helpLines = splitTextLines(value);
+  }
+  get help(): string {
+    return this._help;
+  }
+
+  /** Linhas do texto de apoio, separadas por `\n` ou `<br>`. */
+  protected helpLines: Array<string> = [];
+
+  private _help?: string;
 
   /** Define o tamanho do componente. */
   @HostBinding('attr.p-size')
