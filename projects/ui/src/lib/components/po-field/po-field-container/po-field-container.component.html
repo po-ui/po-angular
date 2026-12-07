@@ -1,6 +1,6 @@
 <div class="po-field-container" (mouseenter)="handleLabelTooltip()">
   <div class="po-field-container-title" [class.po-field-container-compact-label]="compactLabel()">
-    @if (label || help) {
+    @if (label || help()) {
       <po-label
         #labelEl
         [p-disabled]="disabled"
@@ -22,8 +22,15 @@
     }
   </div>
 
-  @if (help) {
-    <div class="po-field-help">{{ help }}</div>
+  @if (help()) {
+    <div class="po-field-help">
+      @for (line of helpLines(); track $index) {
+        @if (!$first) {
+          <br />
+        }
+        {{ line }}
+      }
+    </div>
   }
 
   <ng-content></ng-content>

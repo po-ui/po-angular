@@ -20,11 +20,16 @@
       </span>
     </div>
   }
-  @if (!errorPattern && help) {
+  @if (!errorPattern && help()) {
     <div class="po-field-container-bottom-help-text">
-      @if (help) {
+      @if (help()) {
         <span>
-          {{ help }}
+          @for (line of helpLines(); track $index) {
+            @if (!$first) {
+              <br />
+            }
+            {{ line }}
+          }
         </span>
       }
     </div>
