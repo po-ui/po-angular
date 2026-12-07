@@ -44,11 +44,11 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
   @Input('p-label') label?: string;
 
   /** Texto de apoio do campo. */
-  @Input('p-help')
   set help(value: string) {
     this._help = value;
     this.helpLines = splitTextLines(value);
   }
+  @Input('p-help')
   get help(): string {
     return this._help;
   }

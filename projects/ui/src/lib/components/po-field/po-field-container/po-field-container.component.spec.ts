@@ -105,6 +105,15 @@ describe('PoFieldContainerComponent:', () => {
       expect(el.textContent).toContain('<script>x</script>');
     });
 
+    it('should keep `help` lines separated by whitespace in `textContent`', () => {
+      component.help = 'A\nB<br>C';
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+
+      expect(el.textContent).toMatch(/A\s+B\s+C/);
+      expect(el.textContent).not.toMatch(/AB|BC/);
+    });
+
     it('shouldn`t show `po-field-help` element if `help` is false.', () => {
       component.help = undefined;
       fixture.detectChanges();

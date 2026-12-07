@@ -614,6 +614,16 @@ describe('PoHelperComponent', () => {
       const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
       expect(content.querySelectorAll('br').length).toBe(5);
       expect(content.textContent).not.toContain('<br');
+      expect(content.textContent).toMatch(/A\s+B\s+C\s+D\s+E/);
+    });
+
+    it('should keep lines separated by whitespace in `textContent` for screen readers', () => {
+      fixture.componentRef.setInput('p-helper', { content: '<b>A</b><br>B\nC<br><br>D', type: 'info' });
+      fixture.detectChanges();
+
+      const content = fixture.nativeElement.querySelector('.po-helper-content-text') as HTMLElement;
+      expect(content.textContent).toMatch(/A\s+B\s+C\s+D/);
+      expect(content.textContent).not.toMatch(/AB|BC|CD/);
     });
 
     it('should not create elements nor execute scripts from unsupported tags', () => {

@@ -51,11 +51,11 @@ export class PoFieldContainerBottomComponent implements OnChanges {
   @Input('p-error-limit') errorLimit: boolean = false;
 
   /** Texto de apoio do campo. */
-  @Input('p-help')
   set help(value: string) {
     this._help = value;
     this.helpLines = splitTextLines(value);
   }
+  @Input('p-help')
   get help(): string {
     return this._help;
   }

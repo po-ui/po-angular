@@ -44,6 +44,13 @@ describe('PoFieldContainerBottomComponent', () => {
       expect(helpEl().textContent.replace(/\s+/g, '')).toBe('ABCDEF');
     });
 
+    it('should keep lines separated by whitespace in `textContent`', () => {
+      component.help = 'A\nB<br>C';
+      fixture.detectChanges();
+      expect(helpEl().textContent).toMatch(/A\s+B\s+C/);
+      expect(helpEl().textContent).not.toMatch(/AB|BC/);
+    });
+
     it('should render a blank line for consecutive breaks', () => {
       component.help = 'A<br><br>B';
       fixture.detectChanges();
