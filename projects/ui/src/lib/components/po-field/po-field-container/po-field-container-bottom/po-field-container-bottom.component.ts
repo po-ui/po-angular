@@ -1,19 +1,18 @@
 import {
-  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   HostBinding,
   input,
   Input,
   OnChanges,
-  Output,
   SimpleChanges,
   ViewChild
 } from '@angular/core';
+
 import { PoTooltipDirective } from '../../../../directives';
 import { convertToBoolean } from '../../../../utils/util';
 import { PoHelperComponent, PoHelperOptions } from '../../../po-helper';
+import { PoFieldContainerHelpBase } from '../po-field-container-help.directive';
 
 /**
  * @docsPrivate
@@ -29,7 +28,7 @@ import { PoHelperComponent, PoHelperOptions } from '../../../po-helper';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
-export class PoFieldContainerBottomComponent implements OnChanges {
+export class PoFieldContainerBottomComponent extends PoFieldContainerHelpBase implements OnChanges {
   @ViewChild(PoTooltipDirective) poTooltip: PoTooltipDirective;
   @ViewChild('helperEl', { read: PoHelperComponent, static: false }) helperEl?: PoHelperComponent;
 
@@ -48,9 +47,6 @@ export class PoFieldContainerBottomComponent implements OnChanges {
    * Limita a exibição da mensagem de erro a duas linhas e exibe um tooltip com o texto completo.
    */
   @Input('p-error-limit') errorLimit: boolean = false;
-
-  /** Texto de apoio do campo. */
-  @Input('p-help') help?: string;
 
   /** Define o tamanho do componente. */
   @HostBinding('attr.p-size')

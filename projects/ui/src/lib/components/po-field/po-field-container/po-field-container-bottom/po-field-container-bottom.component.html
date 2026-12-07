@@ -24,7 +24,12 @@
     <div class="po-field-container-bottom-help-text">
       @if (help) {
         <span>
-          {{ help }}
+          @for (line of helpLines; track $index) {
+            @if (!$first) {
+              <br />
+            }
+            {{ line }}
+          }
         </span>
       }
     </div>

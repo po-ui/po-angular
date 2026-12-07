@@ -94,6 +94,38 @@ describe('PoFieldContainerComponent:', () => {
       expect(fixture.debugElement.nativeElement.innerHTML).toContain('Help de teste');
     });
 
+    it('should render `help` lines with `<br>` for `\\n` and `<br>` and keep other tags as text', () => {
+      component.help = 'A\nB<br>C<script>x</script>';
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+
+      expect(component.help).toBe('A\nB<br>C<script>x</script>');
+      expect(el.querySelectorAll('br').length).toBe(2);
+      expect(el.querySelectorAll('script').length).toBe(0);
+      expect(el.textContent).toContain('<script>x</script>');
+    });
+
+    it('should keep `help` lines separated by whitespace in `textContent`', () => {
+      component.help = 'A\nB<br>C';
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+
+      expect(el.textContent).toMatch(/A\s+B\s+C/);
+      expect(el.textContent).not.toMatch(/AB|BC/);
+    });
+
+    it('should not render blank lines at the edges of `help`', () => {
+      component.help = '\r\n Texto \n';
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(el.querySelectorAll('br').length).toBe(0);
+    });
+    it('should keep inner and double breaks of `help` while trimming the edges', () => {
+      component.help = '<br>A<br><br>B<br>';
+      fixture.detectChanges();
+      const el = fixture.debugElement.nativeElement.querySelector(fieldHelp);
+      expect(el.querySelectorAll('br').length).toBe(2);
+    });
     it('shouldn`t show `po-field-help` element if `help` is false.', () => {
       component.help = undefined;
       fixture.detectChanges();

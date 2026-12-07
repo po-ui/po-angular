@@ -17,6 +17,7 @@ import { PoLanguageService } from '../../../services/po-language/po-language.ser
 import { convertToBoolean, updateTooltip } from '../../../utils/util';
 import { PoHelperComponent, PoHelperOptions } from '../../po-helper';
 import { poFieldContainerLiterals } from './po-field-container-literals';
+import { PoFieldContainerHelpBase } from './po-field-container-help.directive';
 
 /**
  * @docsPrivate
@@ -29,7 +30,7 @@ import { poFieldContainerLiterals } from './po-field-container-literals';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
-export class PoFieldContainerComponent implements OnInit, OnChanges {
+export class PoFieldContainerComponent extends PoFieldContainerHelpBase implements OnInit, OnChanges {
   @ViewChild('labelEl', { read: ElementRef }) labelEl!: ElementRef<HTMLElement>;
   @ViewChild('helperEl', { read: PoHelperComponent, static: false }) helperEl?: PoHelperComponent;
 
@@ -41,9 +42,6 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
 
   /** Label do campo. */
   @Input('p-label') label?: string;
-
-  /** Texto de apoio do campo. */
-  @Input('p-help') help: string;
 
   /** Configurações do ícone de ajuda adicional vínculado ao label. */
   poHelperComponent = input<PoHelperOptions>(undefined, { alias: 'p-helper' });
@@ -110,6 +108,7 @@ export class PoFieldContainerComponent implements OnInit, OnChanges {
   compactLabel = input<boolean, unknown>(false, { alias: 'p-compact-label', transform: convertToBoolean });
 
   constructor(private readonly cdr: ChangeDetectorRef) {
+    super();
     const languageService = inject(PoLanguageService);
 
     const language = languageService.getShortLanguage();

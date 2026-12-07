@@ -29,6 +29,61 @@ describe('PoFieldContainerBottomComponent', () => {
     expect(fixture.debugElement.nativeElement.querySelector('.po-field-container-icon-error')).toBeNull();
   });
 
+  describe('help:', () => {
+    const helpEl = () => fixture.debugElement.nativeElement.querySelector('.po-field-container-bottom-help-text span');
+
+    it('should not render blank lines at the edges of `help`', () => {
+      component.help = '\nTexto\n';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(0);
+    });
+    it('should keep inner and double breaks of `help` while trimming the edges', () => {
+      component.help = '<br>A<br><br>B\n ';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(2);
+    });
+    it('should return the same value set in `help`', () => {
+      component.help = 'Texto';
+      expect(component.help).toBe('Texto');
+    });
+
+    it('should render lines separated by `<br>` elements for `\\n` and `<br>` variants', () => {
+      component.help = 'A\nB<br>C<br/>D<br />E<BR>F';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(5);
+      expect(helpEl().textContent.replace(/\s+/g, '')).toBe('ABCDEF');
+    });
+
+    it('should keep lines separated by whitespace in `textContent`', () => {
+      component.help = 'A\nB<br>C';
+      fixture.detectChanges();
+      expect(helpEl().textContent).toMatch(/A\s+B\s+C/);
+      expect(helpEl().textContent).not.toMatch(/AB|BC/);
+    });
+
+    it('should render a blank line for consecutive breaks', () => {
+      component.help = 'A<br><br>B';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(2);
+    });
+
+    it('should render other tags as text and not create elements', () => {
+      const text =
+        '<script>alert(1)</script><img src=x onerror=alert(1)><br onclick=alert(1)><a href="javascript:alert(1)">';
+      component.help = text;
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('script, img, a, br').length).toBe(0);
+      expect(helpEl().textContent.trim()).toBe(text);
+    });
+
+    it('should render text without breaks in a single line', () => {
+      component.help = 'Texto simples';
+      fixture.detectChanges();
+      expect(helpEl().querySelectorAll('br').length).toBe(0);
+      expect(helpEl().textContent.trim()).toBe('Texto simples');
+    });
+  });
+
   describe('Methods:', () => {
     let changes: SimpleChanges;
 
