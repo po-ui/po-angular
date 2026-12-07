@@ -138,7 +138,12 @@ export abstract class PoCheckboxBaseComponent implements ControlValueAccessor {
    * @optional
    *
    * @description
-   * Texto de apoio do campo */
+   *
+   * Texto de apoio do campo
+   *
+   * Para quebrar linhas, utilize `\n` ou a tag `<br>` (também aceita `<br/>` e `<br />`). Duas quebras seguidas
+   * geram uma linha em branco. Qualquer outra tag HTML é exibida como texto.
+   */
   @Input('p-help') help?: string;
 
   /** Define o nome do *checkbox*. */

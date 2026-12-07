@@ -234,6 +234,7 @@ export abstract class PoUploadBaseComponent implements ControlValueAccessor, Val
    * @description
    * Exibe um ícone de ajuda adicional, com o texto desta propriedade sendo passado para o popover do componente `po-helper`.
    * **Como boa prática, indica-se utilizar um texto com até 140 caracteres.**
+   * Aceita quebras de linha com `\n` ou `<br>`, da mesma forma que o `content` de `p-helper`.
    * > Requer um recuo mínimo de 8px se o componente estiver próximo à lateral da tela.
    *
    * > Essa propriedade está **depreciada** e será removida na versão `23.x.x`. Recomendamos utilizar a propriedade `p-helper` que oferece mais recursos e flexibilidade.
@@ -322,7 +323,19 @@ export abstract class PoUploadBaseComponent implements ControlValueAccessor, Val
    */
   compactLabel = input<boolean, unknown>(false, { alias: 'p-compact-label', transform: convertToBoolean });
 
-  /** Texto de apoio para o campo. */
+  /**
+   * @description
+   *
+   * Texto de apoio para o campo.
+   *
+   * Para quebrar linhas, utilize `\n` ou a tag `<br>` (também aceita `<br/>` e `<br />`). Duas quebras seguidas
+   * geram uma linha em branco. Qualquer outra tag HTML é exibida como texto.
+   *
+   * Exemplo:
+   * ```html
+   * <po-upload p-help="Formato aceito: CSV<br>Separador: ponto e vírgula"></po-upload>
+   * ```
+   */
   @Input('p-help') help?: string;
 
   /** URL que deve ser feita a requisição com os arquivos selecionados. */

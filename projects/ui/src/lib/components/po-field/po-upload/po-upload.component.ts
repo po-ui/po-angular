@@ -62,6 +62,11 @@ import { PoHelperComponent } from '../../po-helper';
  *   <file name="sample-po-upload-preview/sample-po-upload-preview.component.html"> </file>
  *   <file name="sample-po-upload-preview/sample-po-upload-preview.component.ts"> </file>
  * </example>
+ *
+ * <example name="po-upload-import" title="PO Upload - Import with multiline help">
+ *   <file name="sample-po-upload-import/sample-po-upload-import.component.html"> </file>
+ *   <file name="sample-po-upload-import/sample-po-upload-import.component.ts"> </file>
+ * </example>
  */
 @Component({
   selector: 'po-upload',

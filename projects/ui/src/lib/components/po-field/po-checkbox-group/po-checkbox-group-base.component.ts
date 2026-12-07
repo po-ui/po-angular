@@ -130,7 +130,14 @@ export class PoCheckboxGroupBaseComponent implements ControlValueAccessor, Valid
   /** Nome dos checkboxes */
   @Input('name') name: string;
 
-  /** Texto de apoio do campo */
+  /**
+   * @description
+   *
+   * Texto de apoio do campo
+   *
+   * Para quebrar linhas, utilize `\n` ou a tag `<br>` (também aceita `<br/>` e `<br />`). Duas quebras seguidas
+   * geram uma linha em branco. Qualquer outra tag HTML é exibida como texto.
+   */
   @Input('p-help') help?: string;
 
   /** Label do campo */
