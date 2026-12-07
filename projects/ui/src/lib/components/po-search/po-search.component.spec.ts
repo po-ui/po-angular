@@ -949,6 +949,69 @@ describe('PoSearchComponent', () => {
       expect(changeFilterSelectSpy).toHaveBeenCalledWith({ label: 'All', value: ['name', 'gender'] }, false);
     });
 
+    it('changeFilterSelect: should call `detectChanges` once after updating the selected option when type is not `action`', () => {
+      component.type = 'trigger';
+      component.filterSelect = filterSelect;
+      component['ngOnInit']();
+      const detectChangesSpy = spyOn(component['changeDetector'], 'detectChanges');
+
+      component.changeFilterSelect({ label: 'address', value: ['planet'] }, false);
+
+      expect(component.searchFilterSelectLabel).toBe('address');
+      expect(component.searchFilterSelectActions.find(action => action.selected).label).toBe('address');
+      expect(detectChangesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('changeFilterSelect: should delegate the change detection to `onSearchChange` when type is `action`', () => {
+      component.type = 'action';
+      component.filterSelect = filterSelect;
+      component['ngOnInit']();
+      const onSearchChangeSpy = spyOn(component, 'onSearchChange').and.callThrough();
+      const detectChangesSpy = spyOn(component['changeDetector'], 'detectChanges');
+
+      component.changeFilterSelect({ label: 'address', value: ['planet'] }, false);
+
+      expect(onSearchChangeSpy).toHaveBeenCalledWith('Anakin', true);
+      expect(detectChangesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('changeFilterSelect: should call `detectChanges` when the option is selected through the dropdown action', () => {
+      component.type = 'trigger';
+      component.filterSelect = filterSelect;
+      component['ngOnInit']();
+      const detectChangesSpy = spyOn(component['changeDetector'], 'detectChanges');
+
+      component.searchFilterSelectActions.find(action => action.label === 'family').action();
+
+      expect(component.searchFilterSelectLabel).toBe('family');
+      expect(detectChangesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('changeFilterSelect: should select and render the option when the actions were reordered externally', () => {
+      component.type = 'trigger';
+      component.filterSelect = filterSelect;
+      component['ngOnInit']();
+      const [allAction, ...fieldActions] = component.searchFilterSelectActions;
+      const detectChangesSpy = spyOn(component['changeDetector'], 'detectChanges');
+
+      component.searchFilterSelectActions = [fieldActions[2], allAction, fieldActions[0], fieldActions[1]];
+      component.changeFilterSelect(filterSelect[2], false);
+
+      expect(component.searchFilterSelectActions.map(action => action.selected)).toEqual([true, false, false, false]);
+      expect(component.searchFilter).toEqual({ filter: ['father'] });
+      expect(detectChangesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('changeFilterSelect: should not call `detectChanges` when `searchFilterSelectActions` is not defined', () => {
+      component.searchFilterSelectActions = undefined;
+      const detectChangesSpy = spyOn(component['changeDetector'], 'detectChanges');
+
+      component.changeFilterSelect({ label: 'name', value: 'name' }, false);
+
+      expect(component.searchFilterSelectLabel).toBe('name');
+      expect(detectChangesSpy).not.toHaveBeenCalled();
+    });
+
     it('should set `filterSelect` to undefined when values is not provided or empty', () => {
       component.filterSelect = undefined;
       expect(component['_filterSelect']).toBeUndefined();

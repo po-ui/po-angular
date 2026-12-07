@@ -613,6 +613,8 @@ export class PoSearchComponent extends PoSearchBaseComponent implements OnInit, 
 
     if (this.type === 'action') {
       this.onSearchChange(this.getInputValue(), true);
+    } else {
+      this.changeDetector.detectChanges();
     }
   }
 
