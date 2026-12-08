@@ -19,6 +19,9 @@ const PO_CODE_EDITOR_THEME_DEFAULT = 'vs';
  * receitas utilizando Terraform para gerenciar topologias.
  * É importante ressaltar que este não é um componente para edição de textos comuns.
  *
+ * A largura do editor acompanha automaticamente o redimensionamento da janela ou do container pai. A altura é
+ * definida pela propriedade `p-height`.
+ *
  * O [(ngModel)] deve ser usado para manipular o conteúdo do po-code-editor, ou seja, tanto para incluir um conteúdo quanto
  * para recuperar o conteúdo do po-code-editor, utiliza-se uma variável passada por [(ngModel)].
  *
@@ -216,7 +219,7 @@ export abstract class PoCodeEditorBaseComponent implements ControlValueAccessor 
    *
    * ```
    *  <po-code-editor
-   *    [p-suggestions]="[{ label: 'po', insertText: 'Portinari UI' }, { label: 'ng', insertText: 'Angular' }]">
+   *    [p-suggestions]="[{ label: 'po', insertText: 'PO UI' }, { label: 'ng', insertText: 'Angular' }]">
    *  </po-code-editor>
    * ```
    *
@@ -270,7 +273,6 @@ export abstract class PoCodeEditorBaseComponent implements ControlValueAccessor 
    * @description
    *
    * Define a altura do componente em pixels do po-code-editor.
-   * Esta propriedade não poderá ser alterada após o componente ter sido iniciado.
    * A altura mínima é 150 pixels.
    */
   @Input('p-height') set height(height: string) {
@@ -287,7 +289,7 @@ export abstract class PoCodeEditorBaseComponent implements ControlValueAccessor 
   onChangePropagate = (value: any) => {};
 
   getOptions() {
-    return { language: this.language, theme: this.theme, readOnly: this.readonly };
+    return { language: this.language, theme: this.theme, readOnly: this.readonly, automaticLayout: true };
   }
 
   registerOnChange(fn: any): void {
