@@ -20,6 +20,7 @@ on:
         options:
           - v19-lts
           - v20-ng
+          - v21-32
           - beta
           - next
           - latest
@@ -49,6 +50,11 @@ jobs:
             v20-ng)
               echo "npm_tag=v20-ng"                        >> "$GITHUB_OUTPUT"
               echo "required_branch=refs/heads/20.x.x"     >> "$GITHUB_OUTPUT"
+              echo "with_mcp=false"                        >> "$GITHUB_OUTPUT"
+              ;;
+            v21-32)
+              echo "npm_tag=v21-32"                        >> "$GITHUB_OUTPUT"
+              echo "required_branch=refs/heads/21.32.x"    >> "$GITHUB_OUTPUT"
               echo "with_mcp=false"                        >> "$GITHUB_OUTPUT"
               ;;
             beta)
