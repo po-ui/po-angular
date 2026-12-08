@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [21.32.9](https://github.com/po-ui/po-angular/compare/v21.32.8...v21.32.9) (2026-12-08)
+
+
+### Bug Fixes
+
+* **upload:** atualiza valores após limpeza do model ([01e86e3](https://github.com/po-ui/po-angular/commit/01e86e3e99e653aebe9d08bf33a6dfbdf23c8db7))
+
 ### [21.32.8](https://github.com/po-ui/po-angular/compare/v21.32.7...v21.32.8) (2026-12-07)
 
 
