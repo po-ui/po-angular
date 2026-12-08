@@ -165,6 +165,7 @@ describe('PoCodeEditorBaseComponent', () => {
 
     expect(options.language).toBe('javascript');
     expect(options.theme).toBe('vs');
+    expect(options.automaticLayout).toBeTrue();
   });
 
   it('should register function OnChangePropagate', () => {
