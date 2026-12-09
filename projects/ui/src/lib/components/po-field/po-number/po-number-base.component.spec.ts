@@ -335,6 +335,13 @@ describe('PoNumberBaseComponent', () => {
     expect(value).toBe('0123456789123456789');
   });
 
+  it('should not count the negative sign in maxlength', () => {
+    expect(component.validMaxLength(1, '-5')).toBe('-5');
+    expect(component.validMaxLength(3, '-1234')).toBe('-123');
+    expect(component.validMaxLength(3, '-12.34')).toBe('-12');
+    expect(component.validMaxLength(3, '-123')).toBe('-123');
+  });
+
   it('should valid maxlength when its not defined', () => {
     const value = component.validMaxLength(0, '0123456789123456789');
     expect(value).toBe('0123456789123456789');

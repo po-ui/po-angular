@@ -515,6 +515,11 @@ export abstract class PoInputBaseComponent implements ControlValueAccessor, Vali
     this.validatorChange = fn;
   }
 
+  // Valor considerado na validação do limite máximo de caracteres.
+  protected getMaxlengthValue() {
+    return this.getScreenValue();
+  }
+
   updateModel(value: any) {
     // Quando o input não possui um formulário, então esta função não é registrada
     if (this.onChangePropagate) {
@@ -538,7 +543,11 @@ export abstract class PoInputBaseComponent implements ControlValueAccessor, Vali
     }
 
     if (
-      maxlengpoailed(this.maxlength, this.getScreenValue(), this.maskFormatModel ? false : this.maskNoLengthValidation)
+      maxlengpoailed(
+        this.maxlength,
+        this.getMaxlengthValue(),
+        this.maskFormatModel ? false : this.maskNoLengthValidation
+      )
     ) {
       this.isInvalid = true;
       return {
