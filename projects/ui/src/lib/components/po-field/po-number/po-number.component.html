@@ -44,6 +44,7 @@
       [readonly]="readonly"
       [required]="required"
       [tabindex]="disabled ? -1 : 0"
+      (beforeinput)="onBeforeInput($event)"
       (blur)="onBlur($event)"
       (drop)="onDrop($event)"
       (focus)="eventOnFocus($event)"
