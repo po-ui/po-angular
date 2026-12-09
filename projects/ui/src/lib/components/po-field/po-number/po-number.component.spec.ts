@@ -882,6 +882,160 @@ describe('PoNumberComponent:', () => {
         expect(onChange).toHaveBeenCalledWith(-3);
       });
 
+      describe('undo and redo after "-" over the selected text (the probe digit must not leak):', () => {
+        const history = (inputType: string, cancelable = true) => {
+          const event = new InputEvent('beforeinput', { inputType, cancelable, bubbles: true });
+          input.dispatchEvent(event);
+          return event;
+        };
+
+        const signOverSelectedText = () => {
+          input.value = '5';
+          beforeInput('-');
+          mockProbe(true);
+          mockBadInput(true);
+          typeInsertion('');
+          execCommandSpy.and.returnValue(false);
+          onChange.calls.reset();
+        };
+
+        it('should cancel the undo, restore the text before the "-" and update the model', () => {
+          signOverSelectedText();
+
+          const event = history('historyUndo');
+
+          expect(event.defaultPrevented).toBeTrue();
+          expect(input.value).toBe('5');
+          expect(onChange).toHaveBeenCalledOnceWith(5);
+          expect(component['textBeforeProbe']).toBeNull();
+        });
+
+        it('should restore the text after typing digits and then undoing', () => {
+          signOverSelectedText();
+          mockBadInput(false);
+          beforeInput('3');
+          type('-3');
+
+          history('historyUndo');
+
+          expect(input.value).toBe('5');
+          expect(onChange).toHaveBeenCalledWith(5);
+        });
+
+        it('should verify the async error when the undo restores the text and the trigger mode is `changeModel`', () => {
+          component.errorAsyncProperties = { errorAsync: () => null, triggerMode: 'changeModel' } as any;
+          spyOn(component, 'verifyErrorAsync');
+          signOverSelectedText();
+
+          history('historyUndo');
+
+          expect(component.verifyErrorAsync).toHaveBeenCalled();
+        });
+
+        it('should cancel the redo without changing the field nor the model, and keep handling the undo', () => {
+          signOverSelectedText();
+
+          const event = history('historyRedo');
+
+          expect(event.defaultPrevented).toBeTrue();
+          expect(input.value).toBe('');
+          expect(onChange).not.toHaveBeenCalled();
+
+          history('historyUndo');
+
+          expect(input.value).toBe('5');
+          expect(onChange).toHaveBeenCalledOnceWith(5);
+        });
+
+        it('should never emit "-0" nor 0 when the undo is canceled', () => {
+          signOverSelectedText();
+
+          history('historyUndo');
+
+          expect(onChange).not.toHaveBeenCalledWith(-0);
+          expect(onChange).not.toHaveBeenCalledWith(0);
+          expect(input.value).not.toContain('0');
+        });
+
+        it('should restore the text on `input` when the history event isn`t cancelable (undo and redo)', () => {
+          signOverSelectedText();
+
+          expect(history('historyUndo', false).defaultPrevented).toBeFalse();
+          expect(input.value).toBe('');
+
+          input.value = '-0';
+          input.dispatchEvent(new InputEvent('input', { inputType: 'historyUndo' }));
+
+          expect(input.value).toBe('5');
+          expect(onChange).toHaveBeenCalledOnceWith(5);
+        });
+
+        it('should restore the text on `input` for a redo that wasn`t canceled', () => {
+          signOverSelectedText();
+
+          input.value = '-0';
+          input.dispatchEvent(new InputEvent('input', { inputType: 'historyRedo' }));
+
+          expect(input.value).toBe('5');
+          expect(onChange).toHaveBeenCalledOnceWith(5);
+        });
+
+        it('shouldn`t intercept undo and redo when the probe wasn`t used', () => {
+          input.value = '5';
+          beforeInput('3');
+
+          expect(history('historyUndo').defaultPrevented).toBeFalse();
+          expect(history('historyRedo').defaultPrevented).toBeFalse();
+
+          input.value = '7';
+          input.dispatchEvent(new InputEvent('input', { inputType: 'historyUndo' }));
+
+          expect(input.value).toBe('7');
+          expect(onChange).toHaveBeenCalledWith(7);
+        });
+
+        it('shouldn`t intercept `input` events without `inputType` after the probe', () => {
+          signOverSelectedText();
+
+          input.value = '4';
+          input.dispatchEvent(new Event('input'));
+
+          expect(input.value).toBe('4');
+          expect(component['textBeforeProbe']).toBe('5');
+        });
+
+        it('should stop intercepting the history when the field value is written by the model', () => {
+          signOverSelectedText();
+
+          component.writeValueModel(9);
+
+          expect(component['textBeforeProbe']).toBeNull();
+          expect(history('historyUndo').defaultPrevented).toBeFalse();
+        });
+
+        it('should stop intercepting the history when the component reverts the text', () => {
+          signOverSelectedText();
+          input.value = '5';
+          beforeInput('-');
+          mockBadInput(true);
+
+          typeInsertion('');
+
+          expect(component['textBeforeProbe']).toBeNull();
+        });
+
+        it('should stop intercepting the history when the text is cut by `p-maxlength`', () => {
+          signOverSelectedText();
+          component.maxlength = 2;
+          mockBadInput(false);
+
+          type('-123');
+
+          expect(input.value).toBe('-12');
+          expect(component['textBeforeProbe']).toBeNull();
+        });
+      });
+
       it('should revert "-" when the probe digit doesn`t make the text valid (partial selection or "-" after digits)', () => {
         input.value = '15';
         beforeInput('-');

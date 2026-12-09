@@ -15,6 +15,10 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
   // Indica que o componente está inserindo um caractere de teste no campo (ver `isSignOnlyText`).
   private probing = false;
 
+  // Texto do campo antes de um '-' aceito sobre texto selecionado. Enquanto não nulo, a pilha de desfazer do
+  // navegador contém o dígito de teste de `isSignOnlyText`, então desfazer e refazer são tratados pelo componente.
+  private textBeforeProbe: string | null = null;
+
   /* istanbul ignore next */
   constructor(elementRef: ElementRef, cd: ChangeDetectorRef) {
     super(elementRef, cd);
@@ -22,6 +26,11 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
 
   eventOnInput(e: any) {
     if (!this.mask && !this.probing) {
+      if (this.textBeforeProbe && this.isHistory(e?.inputType)) {
+        this.restoreTextBeforeProbe();
+        return;
+      }
+
       // Desfaz a inserção quando o texto resultante é um número inválido (ex.: '1-'), pois o campo nativo
       // devolve valor vazio nesse caso e o limite de caracteres deixaria de ser aplicado. Não depende da tecla
       // pressionada (teclados virtuais podem informar `key` como 'Unidentified').
@@ -34,6 +43,7 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
         !this.isSignOnlyText()
       ) {
         this.inputEl.nativeElement.value = previousText;
+        this.textBeforeProbe = null;
         return;
       }
 
@@ -45,6 +55,7 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
         value = valueMaxlength;
 
         this.inputEl.nativeElement.value = value;
+        this.textBeforeProbe = null;
       }
 
       this.lastText = value;
@@ -58,6 +69,19 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
   // Registra o texto antes da edição e bloqueia '+' e '-' inválido, sem depender de `event.key`.
   onBeforeInput(event: InputEvent) {
     if (this.probing) {
+      return;
+    }
+
+    if (this.textBeforeProbe && this.isHistory(event.inputType)) {
+      // O desfazer e o refazer nativos exibiriam o dígito de teste (ex.: '-0'). Quando o evento não é
+      // cancelável, `eventOnInput` restaura o texto.
+      if (event.cancelable) {
+        event.preventDefault();
+
+        if (event.inputType === 'historyUndo') {
+          this.restoreTextBeforeProbe();
+        }
+      }
       return;
     }
 
@@ -137,6 +161,7 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
       }
 
       this.lastText = this.inputEl.nativeElement.value;
+      this.textBeforeProbe = null;
     }
 
     // Emite evento quando o model é atualizado, inclusive a primeira vez
@@ -172,12 +197,34 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
       if (document.execCommand('insertText', false, '0')) {
         isSignOnly = !input.validity.badInput && !/e/i.test(input.value);
         document.execCommand('delete');
+
+        if (isSignOnly) {
+          this.textBeforeProbe = this.lastText;
+        }
       }
     } finally {
       this.probing = false;
     }
 
     return isSignOnly;
+  }
+
+  private isHistory(inputType?: string): boolean {
+    return !!inputType && inputType.startsWith('history');
+  }
+
+  // Devolve o texto anterior ao '-' e descarta a pilha de desfazer (atribuir `value` a limpa), sem expor o '0' de teste.
+  private restoreTextBeforeProbe() {
+    const text = this.textBeforeProbe;
+
+    this.textBeforeProbe = null;
+    this.inputEl.nativeElement.value = text;
+    this.invalidInputValueOnBlur = false;
+    this.lastText = text;
+    this.callOnChange(this.formatNumber(text));
+    if (this.errorAsyncProperties?.triggerMode === 'changeModel') {
+      this.verifyErrorAsync();
+    }
   }
 
   // A composição (IME) é ignorada: o texto em composição é provisório e não deve ser desfeito.
