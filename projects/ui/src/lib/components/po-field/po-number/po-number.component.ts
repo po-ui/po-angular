@@ -106,6 +106,26 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
     this.validateModel();
   }
 
+  /**
+   * @optional
+   *
+   * @description
+   *
+   * Indica a quantidade máxima de caracteres que o campo aceita.
+   *
+   * > O sinal de negativo (`-`) não conta no limite. Com `p-maxlength="3"`, por exemplo, é possível digitar `-123`.
+   *
+   * > O sinal de negativo só é aceito no início do número e o sinal de positivo (`+`) não é aceito.
+   * Textos colados ou arrastados para o campo que contenham `-` fora do início ou `+` são recusados.
+   */
+  @Input('p-maxlength') override set maxlength(value: number) {
+    super.maxlength = value;
+  }
+
+  override get maxlength() {
+    return super.maxlength;
+  }
+
   id = `po-number[${uuid()}]`;
 
   /* istanbul ignore next */
@@ -125,6 +145,14 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
     if (changes.label) {
       this.displayAdditionalHelp = false;
     }
+  }
+
+  onPaste(event: ClipboardEvent) {
+    this.preventInvalidText(event, event.clipboardData?.getData('text'));
+  }
+
+  onDrop(event: DragEvent) {
+    this.preventInvalidText(event, event.dataTransfer?.getData('text'));
   }
 
   extraValidation(abstractControl: AbstractControl): { [key: string]: any } {
@@ -162,6 +190,17 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
 
   getErrorPatternMessage() {
     return this.errorPattern !== '' && this.containsInvalidClass() ? this.errorPattern : '';
+  }
+
+  private preventInvalidText(event: Event, text = '') {
+    const trimmedText = text.trim();
+
+    if (trimmedText.includes('+') || trimmedText.lastIndexOf('-') > 0) {
+      event.preventDefault();
+      return;
+    }
+
+    this.valueBeforeSign = this.inputEl.nativeElement.value;
   }
 
   private containsInvalidClass(): boolean {
