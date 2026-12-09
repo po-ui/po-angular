@@ -121,6 +121,9 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
    * > Para substituir o valor por um número negativo, selecione todo o texto do campo e digite `-`.
    * Com apenas parte do texto selecionada, o `-` que ficaria fora do início do número é desfeito
    * e o texto anterior é restaurado, com o cursor posicionado no fim do campo.
+   *
+   * > Depois de digitar `-` sobre o texto selecionado, o desfazer do navegador (`Ctrl+Z`) restaura o texto
+   * anterior à seleção e o refazer (`Ctrl+Y`) não tem efeito.
    */
   @Input('p-maxlength') override set maxlength(value: number) {
     super.maxlength = value;
