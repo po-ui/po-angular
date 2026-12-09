@@ -792,5 +792,131 @@ describe('PoNumberComponent:', () => {
       expect(input.value).toBe('1');
       expect(onChange).not.toHaveBeenCalled();
     });
+
+    describe('beforeinput and input without a reliable `event.key` (virtual keyboards):', () => {
+      const beforeInput = (data: string | null, cancelable = true) => {
+        const event = new InputEvent('beforeinput', { data, inputType: 'insertText', cancelable, bubbles: true });
+        input.dispatchEvent(event);
+        return event;
+      };
+
+      const typeInsertion = (text: string, inputType = 'insertText') => {
+        input.value = text;
+        input.dispatchEvent(new InputEvent('input', { inputType, data: '-' }));
+      };
+
+      const selectText = (text: string) =>
+        spyOn(window, 'getSelection').and.returnValue({ toString: () => text } as any);
+
+      it('should revert to the last valid text when the input results in badInput without a prior keydown', () => {
+        component.maxlength = 1;
+        type('1');
+        onChange.calls.reset();
+
+        mockBadInput(true);
+        typeInsertion('');
+
+        expect(input.value).toBe('1');
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it('should revert to the text registered on `beforeinput`', () => {
+        input.value = '15';
+        beforeInput('-');
+
+        mockBadInput(true);
+        typeInsertion('');
+
+        expect(input.value).toBe('15');
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it('should revert to the value written by the model', () => {
+        component.writeValueModel(7);
+
+        mockBadInput(true);
+        typeInsertion('');
+
+        expect(input.value).toBe('7');
+      });
+
+      it('should keep "-" typed over the fully selected text and allow the following digit', () => {
+        input.value = '5';
+        selectText('5');
+        beforeInput('-');
+
+        mockBadInput(true);
+        typeInsertion('');
+
+        expect(input.value).toBe('');
+        expect(onChange).toHaveBeenCalledWith(null);
+
+        mockBadInput(false);
+        type('-3');
+
+        expect(input.value).toBe('-3');
+        expect(onChange).toHaveBeenCalledWith(-3);
+      });
+
+      it('should revert "-" when only part of the text is selected', () => {
+        input.value = '15';
+        selectText('1');
+        beforeInput('-');
+
+        mockBadInput(true);
+        typeInsertion('');
+
+        expect(input.value).toBe('15');
+      });
+
+      it('should revert "-" when the selection API is unavailable', () => {
+        input.value = '5';
+        spyOn(window, 'getSelection').and.returnValue(null);
+        beforeInput('-');
+
+        mockBadInput(true);
+        typeInsertion('');
+
+        expect(input.value).toBe('5');
+      });
+
+      it('shouldn`t consider the selection when the field is empty', () => {
+        selectText('');
+        beforeInput('-');
+
+        mockBadInput(true);
+        typeInsertion('');
+
+        expect(onChange).toHaveBeenCalledWith(null);
+      });
+
+      it('shouldn`t revert on deletion, even if the remaining text is invalid (ex.: "-")', () => {
+        type('-5');
+        beforeInput(null);
+        onChange.calls.reset();
+
+        mockBadInput(true);
+        typeInsertion('', 'deleteContentBackward');
+
+        expect(input.value).toBe('');
+        expect(onChange).toHaveBeenCalledWith(null);
+      });
+
+      it('should prevent "+" and "-" on `beforeinput` when the text is already invalid', () => {
+        expect(beforeInput('+').defaultPrevented).toBeTrue();
+        expect(beforeInput('-').defaultPrevented).toBeFalse();
+
+        mockBadInput(true);
+        expect(beforeInput('-').defaultPrevented).toBeTrue();
+        expect(beforeInput('5').defaultPrevented).toBeFalse();
+      });
+
+      it('shouldn`t fail on `beforeinput` without data or when it is not cancelable', () => {
+        mockBadInput(true);
+
+        expect(beforeInput(null).defaultPrevented).toBeFalse();
+        expect(beforeInput('-', false).defaultPrevented).toBeFalse();
+      });
+    });
   });
 });
