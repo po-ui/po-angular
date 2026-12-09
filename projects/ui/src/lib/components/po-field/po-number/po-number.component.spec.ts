@@ -794,6 +794,8 @@ describe('PoNumberComponent:', () => {
     });
 
     describe('beforeinput and input without a reliable `event.key` (virtual keyboards):', () => {
+      let execCommandSpy: jasmine.Spy;
+
       const beforeInput = (data: string | null, cancelable = true) => {
         const event = new InputEvent('beforeinput', { data, inputType: 'insertText', cancelable, bubbles: true });
         input.dispatchEvent(event);
@@ -805,8 +807,26 @@ describe('PoNumberComponent:', () => {
         input.dispatchEvent(new InputEvent('input', { inputType, data: '-' }));
       };
 
-      const selectText = (text: string) =>
-        spyOn(window, 'getSelection').and.returnValue({ toString: () => text } as any);
+      // Simula o campo nativo: a inserção do dígito de teste só torna o texto válido quando o texto era apenas '-'.
+      const mockProbe = (isSignOnly: boolean, valueAfterProbe = '-0') => {
+        execCommandSpy.and.callFake((command: string) => {
+          if (command === 'insertText') {
+            // Eventos disparados pela inserção de teste devem ser ignorados pelo componente.
+            beforeInput('0');
+            input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: '0' }));
+            mockBadInput(!isSignOnly);
+            input.value = isSignOnly ? valueAfterProbe : '';
+          } else {
+            mockBadInput(true);
+            input.value = '';
+          }
+          return true;
+        });
+      };
+
+      beforeEach(() => {
+        execCommandSpy = spyOn(document, 'execCommand').and.returnValue(false);
+      });
 
       it('should revert to the last valid text when the input results in badInput without a prior keydown', () => {
         component.maxlength = 1;
@@ -840,17 +860,21 @@ describe('PoNumberComponent:', () => {
         expect(input.value).toBe('7');
       });
 
-      it('should keep "-" typed over the fully selected text and allow the following digit', () => {
+      it('should keep "-" typed over the fully selected text (the probe digit makes the text valid) and allow the following digit', () => {
         input.value = '5';
-        selectText('5');
         beforeInput('-');
-
+        mockProbe(true);
         mockBadInput(true);
+
         typeInsertion('');
 
+        expect(execCommandSpy).toHaveBeenCalledWith('insertText', false, '0');
+        expect(execCommandSpy).toHaveBeenCalledWith('delete');
         expect(input.value).toBe('');
+        expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange).toHaveBeenCalledWith(null);
 
+        execCommandSpy.and.returnValue(false);
         mockBadInput(false);
         type('-3');
 
@@ -858,36 +882,90 @@ describe('PoNumberComponent:', () => {
         expect(onChange).toHaveBeenCalledWith(-3);
       });
 
-      it('should revert "-" when only part of the text is selected', () => {
+      it('should revert "-" when the probe digit doesn`t make the text valid (partial selection or "-" after digits)', () => {
         input.value = '15';
-        selectText('1');
         beforeInput('-');
-
+        mockProbe(false);
         mockBadInput(true);
+
         typeInsertion('');
 
+        expect(execCommandSpy).toHaveBeenCalledWith('delete');
         expect(input.value).toBe('15');
+        expect(onChange).not.toHaveBeenCalled();
       });
 
-      it('should revert "-" when the selection API is unavailable', () => {
-        input.value = '5';
-        spyOn(window, 'getSelection').and.returnValue(null);
-        beforeInput('-');
-
+      it('should revert when the probe digit makes the text valid only because of an exponent (ex.: "1e")', () => {
+        input.value = '1';
+        beforeInput('e');
+        mockProbe(true, '11e0');
         mockBadInput(true);
+
         typeInsertion('');
 
+        expect(input.value).toBe('1');
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it('should revert and not remove any text when the probe digit can`t be inserted', () => {
+        input.value = '5';
+        beforeInput('-');
+        mockBadInput(true);
+
+        typeInsertion('');
+
+        expect(execCommandSpy).toHaveBeenCalledOnceWith('insertText', false, '0');
         expect(input.value).toBe('5');
       });
 
-      it('shouldn`t consider the selection when the field is empty', () => {
-        selectText('');
+      it('should restore the probe state even if inserting the probe digit throws', () => {
+        input.value = '5';
+        beforeInput('-');
+        execCommandSpy.and.throwError('execCommand failed');
+        mockBadInput(true);
+
+        expect(() => component.eventOnInput({ inputType: 'insertText', target: input })).toThrowError(
+          'execCommand failed'
+        );
+
+        execCommandSpy.and.returnValue(false);
+        mockBadInput(false);
+        beforeInput('1');
+        type('51');
+
+        expect(onChange).toHaveBeenCalledWith(51);
+      });
+
+      it('shouldn`t consider the previous text when the field is empty', () => {
         beforeInput('-');
 
         mockBadInput(true);
         typeInsertion('');
 
+        expect(execCommandSpy).not.toHaveBeenCalled();
         expect(onChange).toHaveBeenCalledWith(null);
+      });
+
+      it('shouldn`t revert nor probe an IME composition (`insertCompositionText`)', () => {
+        input.value = '15';
+        beforeInput('-');
+
+        mockBadInput(true);
+        typeInsertion('', 'insertCompositionText');
+
+        expect(execCommandSpy).not.toHaveBeenCalled();
+        expect(onChange).toHaveBeenCalledWith(null);
+      });
+
+      it('should still revert the committed IME text (`insertFromComposition`)', () => {
+        input.value = '15';
+        beforeInput('-');
+
+        mockBadInput(true);
+        typeInsertion('', 'insertFromComposition');
+
+        expect(input.value).toBe('15');
+        expect(onChange).not.toHaveBeenCalled();
       });
 
       it('shouldn`t revert on deletion, even if the remaining text is invalid (ex.: "-")', () => {
@@ -916,6 +994,92 @@ describe('PoNumberComponent:', () => {
 
         expect(beforeInput(null).defaultPrevented).toBeFalse();
         expect(beforeInput('-', false).defaultPrevented).toBeFalse();
+      });
+
+      it('shouldn`t register the text nor prevent the event while the probe digit is inserted', () => {
+        input.value = '15';
+        beforeInput('-');
+        mockBadInput(true);
+
+        component['probing'] = true;
+        input.value = '99';
+
+        expect(beforeInput('+').defaultPrevented).toBeFalse();
+        expect(component['lastText']).toBe('15');
+      });
+    });
+
+    // Eventos reais do navegador (`beforeinput`/`input` gerados por `execCommand`, sem simular `validity`).
+    // O navegador recusa um `execCommand` aninhado em outro (o dígito de teste inserido pelo componente durante o
+    // `input` gerado aqui). Por isso o '-' sobre o texto selecionado (que depende do dígito de teste) é coberto no
+    // teste com `execCommand` simulado e no app de exemplo, com teclas reais.
+    describe('real browser events:', () => {
+      const insert = (text: string) => document.execCommand('insertText', false, text);
+
+      beforeEach(() => {
+        document.body.appendChild(fixture.nativeElement);
+        input.focus();
+      });
+
+      afterEach(() => fixture.nativeElement.remove());
+
+      it('should keep "-" typed in an empty field and accept the following digits', () => {
+        insert('-');
+
+        expect(input.validity.badInput).toBeTrue();
+        expect(onChange).toHaveBeenCalledOnceWith(null);
+
+        insert('3');
+
+        expect(input.value).toBe('-3');
+        expect(onChange).toHaveBeenCalledWith(-3);
+      });
+
+      it('should revert "-" typed after the digits', () => {
+        component.writeValueModel(15);
+        document.getSelection().collapse(input.parentNode, 0);
+        input.focus();
+        onChange.calls.reset();
+
+        insert('-');
+
+        expect(input.value).toBe('15');
+        expect(input.validity.badInput).toBeFalse();
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it('should revert a partially selected text replaced by "-"', () => {
+        component.writeValueModel(15);
+        input.focus();
+        const selection = document.getSelection();
+
+        (selection as any).modify('extend', 'backward', 'character');
+        onChange.calls.reset();
+        insert('-');
+
+        expect(input.value).toBe('15');
+        expect(input.validity.badInput).toBeFalse();
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
+      it('should prevent "+" and keep the text', () => {
+        component.writeValueModel(5);
+        input.select();
+
+        insert('+');
+
+        expect(input.value).toBe('5');
+      });
+
+      it('should limit the digits after "-" to `p-maxlength`, not counting the sign', () => {
+        component.maxlength = 3;
+        input.select();
+
+        insert('-');
+        insert('1234');
+
+        expect(input.value).toBe('-123');
+        expect(onChange).toHaveBeenCalledWith(-123);
       });
     });
   });

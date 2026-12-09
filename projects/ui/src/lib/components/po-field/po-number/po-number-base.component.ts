@@ -12,8 +12,8 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
   // inválido (ex.: '1-'), independentemente da tecla que a gerou.
   protected lastText = '';
 
-  // Indica se a edição atual substitui todo o texto do campo (texto totalmente selecionado).
-  private replacesAllText = false;
+  // Indica que o componente está inserindo um caractere de teste no campo (ver `isSignOnlyText`).
+  private probing = false;
 
   /* istanbul ignore next */
   constructor(elementRef: ElementRef, cd: ChangeDetectorRef) {
@@ -21,19 +21,17 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
   }
 
   eventOnInput(e: any) {
-    if (!this.mask) {
+    if (!this.mask && !this.probing) {
       // Desfaz a inserção quando o texto resultante é um número inválido (ex.: '1-'), pois o campo nativo
       // devolve valor vazio nesse caso e o limite de caracteres deixaria de ser aplicado. Não depende da tecla
       // pressionada (teclados virtuais podem informar `key` como 'Unidentified').
       const previousText = this.lastText;
-      const replacesAllText = this.replacesAllText;
-      this.replacesAllText = false;
 
       if (
         previousText &&
-        !replacesAllText &&
         this.isInsertion(e?.inputType) &&
-        this.inputEl.nativeElement.validity.badInput
+        this.inputEl.nativeElement.validity.badInput &&
+        !this.isSignOnlyText()
       ) {
         this.inputEl.nativeElement.value = previousText;
         return;
@@ -57,12 +55,13 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
     }
   }
 
-  // Registra o texto e a seleção antes da edição e bloqueia '+' e '-' inválido, sem depender de `event.key`.
+  // Registra o texto antes da edição e bloqueia '+' e '-' inválido, sem depender de `event.key`.
   onBeforeInput(event: InputEvent) {
-    const text: string = this.inputEl.nativeElement.value;
+    if (this.probing) {
+      return;
+    }
 
-    this.lastText = text;
-    this.replacesAllText = !!text && this.getSelectedText() === text;
+    this.lastText = this.inputEl.nativeElement.value;
 
     const data = event.data ?? '';
     if (event.cancelable && (data.includes('+') || (data.includes('-') && this.isTextInvalid()))) {
@@ -159,13 +158,31 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
     return this.inputEl.nativeElement.validity.badInput;
   }
 
-  // Campos `type="number"` não expõem `selectionStart`/`selectionEnd`; o texto selecionado vem da API de seleção.
-  private getSelectedText(): string {
-    return window.getSelection?.()?.toString() ?? '';
+  // Identifica o texto que o campo nativo ainda considera inválido, mas que é apenas o início de um número
+  // (ex.: '-' digitado sobre todo o texto selecionado). Campos `type="number"` não expõem o texto, a seleção
+  // (`selectionStart` é `null`, e `window.getSelection()` retorna vazio no Firefox) nem o cursor quando o
+  // texto é inválido. Por isso insere-se um dígito e verifica-se se o texto passa a ser um número válido,
+  // removendo o dígito em seguida. Se a inserção não for possível, o texto é tratado como inválido.
+  private isSignOnlyText(): boolean {
+    const input: HTMLInputElement = this.inputEl.nativeElement;
+    let isSignOnly = false;
+
+    this.probing = true;
+    try {
+      if (document.execCommand('insertText', false, '0')) {
+        isSignOnly = !input.validity.badInput && !/e/i.test(input.value);
+        document.execCommand('delete');
+      }
+    } finally {
+      this.probing = false;
+    }
+
+    return isSignOnly;
   }
 
+  // A composição (IME) é ignorada: o texto em composição é provisório e não deve ser desfeito.
   private isInsertion(inputType?: string): boolean {
-    return !inputType || inputType.startsWith('insert');
+    return inputType !== 'insertCompositionText' && (!inputType || inputType.startsWith('insert'));
   }
 
   private isEndWithDot(value: string) {
