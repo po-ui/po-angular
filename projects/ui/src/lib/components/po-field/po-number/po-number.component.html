@@ -48,9 +48,11 @@
           [required]="required"
           [tabindex]="isDisabled ? -1 : 0"
           (blur)="onBlur($event)"
+          (drop)="onDrop($event)"
           (focus)="eventOnFocus($event)"
           (input)="eventOnInput($event)"
           (keydown)="onKeyDown($event)"
+          (paste)="onPaste($event)"
         />
 
         <div class="po-field-icon-container-right">

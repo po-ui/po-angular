@@ -8,6 +8,10 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
 
   protected invalidInputValueOnBlur = false;
 
+  // Texto do campo antes da inserção de um sinal ('-') ou de um texto colado/arrastado.
+  // Usado para desfazer a inserção quando o sinal é digitado fora do início do número.
+  protected valueBeforeSign: string | undefined;
+
   /* istanbul ignore next */
   constructor(elementRef: ElementRef, cd: ChangeDetectorRef) {
     super(elementRef, cd);
@@ -15,6 +19,16 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
 
   eventOnInput(e: any) {
     if (!this.mask) {
+      // Desfaz a inserção quando o texto resultante é um número inválido (ex.: '1-'), pois o campo nativo
+      // devolve valor vazio nesse caso e o limite de caracteres deixaria de ser aplicado.
+      const previousValue = this.valueBeforeSign;
+      this.valueBeforeSign = undefined;
+
+      if (previousValue && this.inputEl.nativeElement.validity.badInput) {
+        this.inputEl.nativeElement.value = previousValue;
+        return;
+      }
+
       let value = e.target.value;
       const valueMaxlength = this.validMaxLength(this.maxlength, value);
       this.invalidInputValueOnBlur = false;
@@ -46,9 +60,11 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
   onKeyDown(event) {
     const isFieldFocused = document.activeElement === this.inputEl.nativeElement;
 
-    if (!this.isKeyAllowed(event)) {
+    if (!this.isKeyAllowed(event) || this.isSignKeyBlocked(event)) {
       event.stopPropagation();
       event.preventDefault();
+    } else if (event.key === '-') {
+      this.valueBeforeSign = this.inputEl.nativeElement.value;
     }
 
     if (isFieldFocused) {
@@ -57,17 +73,28 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
   }
 
   validMaxLength(maxlength: number, value: string) {
-    if (maxlength && value.length > maxlength) {
-      const substringValue = value.toString().substring(0, maxlength);
+    // O sinal de negativo não conta no limite de caracteres.
+    const sign = value.startsWith('-') ? '-' : '';
+    const unsignedValue = value.substring(sign.length);
+
+    if (maxlength && unsignedValue.length > maxlength) {
+      const substringValue = unsignedValue.substring(0, maxlength);
 
       if (substringValue && this.isEndWithDot(substringValue)) {
-        return substringValue.toString().substring(0, maxlength - 1);
+        return sign + substringValue.substring(0, maxlength - 1);
       }
 
-      return substringValue;
+      return sign + substringValue;
     }
 
     return value;
+  }
+
+  // O sinal de negativo não conta no limite de caracteres validado.
+  protected override getMaxlengthValue() {
+    const screenValue = this.getScreenValue();
+
+    return typeof screenValue === 'number' ? Math.abs(screenValue) : screenValue;
   }
 
   writeValueModel(value) {
@@ -93,6 +120,15 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
 
     this.changeModel.emit(value);
     this.verifyErrorAsync();
+  }
+
+  // '+' nunca é aceito e '-' não é aceito quando o texto atual já é um número inválido.
+  private isSignKeyBlocked(event): boolean {
+    if (event.ctrlKey || event.metaKey) {
+      return false;
+    }
+
+    return event.key === '+' || (event.key === '-' && this.inputEl.nativeElement.validity.badInput);
   }
 
   private isEndWithDot(value: string) {
