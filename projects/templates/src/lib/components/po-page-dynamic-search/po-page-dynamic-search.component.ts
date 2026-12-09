@@ -417,9 +417,14 @@ export class PoPageDynamicSearchComponent
   }
 
   private loadOptionsOnInitialize(onLoad: UrlOrPoCustomizationFunction) {
-    this.loadSubscription = this.getPoDynamicPageOptions(onLoad).subscribe(responsePoOption =>
-      this.poPageCustomizationService.changeOriginalOptionsToNewOptions(this, responsePoOption)
-    );
+    this.loadSubscription = this.getPoDynamicPageOptions(onLoad).subscribe(responsePoOption => {
+      this.poPageCustomizationService.changeOriginalOptionsToNewOptions(this, responsePoOption);
+
+      if (this.stringify(this.filters) !== this.stringify(this.previousFilters)) {
+        this.onChangeFilters(this.filters);
+        this.previousFilters = [...this.filters];
+      }
+    });
   }
 
   private getPoDynamicPageOptions(onLoad: UrlOrPoCustomizationFunction): Observable<PoPageDynamicSearchOptions> {
