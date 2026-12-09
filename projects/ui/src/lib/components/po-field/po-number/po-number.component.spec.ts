@@ -1,6 +1,6 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { UntypedFormControl } from '@angular/forms';
+import { NG_VALIDATORS, NG_VALUE_ACCESSOR, UntypedFormControl } from '@angular/forms';
 
 import { expectSettersMethod, configureTestSuite } from '../../../util-test/util-expect.spec';
 import { PoLanguageService } from '../../../services/po-language/po-language.service';
@@ -52,6 +52,21 @@ describe('PoNumberComponent:', () => {
 
     expectSettersMethod(component, 'setMin', '', 'min', '');
     expectSettersMethod(component, 'setMin', 10, 'min', 10);
+  });
+
+  it('should set `min` and `max` as undefined when the value is NaN', () => {
+    component.setMin = NaN;
+    component.setMax = NaN;
+
+    expect(component.min).toBeUndefined();
+    expect(component.max).toBeUndefined();
+  });
+
+  it('should provide the component as `NG_VALUE_ACCESSOR` and `NG_VALIDATORS`', () => {
+    const injector = fixture.debugElement.injector;
+
+    expect(injector.get(NG_VALUE_ACCESSOR)).toContain(component);
+    expect(injector.get(NG_VALIDATORS)).toContain(component);
   });
 
   it('should call minFailed', () => {
@@ -599,6 +614,183 @@ describe('PoNumberComponent:', () => {
 
         expect(component['nativeStep']).toBe('0.5');
       });
+    });
+  });
+
+  describe('Sign handling and p-maxlength (DTHFUI-14205):', () => {
+    let input: HTMLInputElement;
+    let onChange: jasmine.Spy;
+
+    const fakeTextEvent = (text: string, property: 'clipboardData' | 'dataTransfer') =>
+      ({ [property]: { getData: () => text }, preventDefault: jasmine.createSpy('preventDefault') }) as any;
+
+    const mockBadInput = (badInput: boolean) =>
+      Object.defineProperty(input, 'validity', { configurable: true, get: () => ({ badInput, valid: !badInput }) });
+
+    const press = (key: string, options: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true, ...options });
+      input.dispatchEvent(event);
+      return event;
+    };
+
+    const type = (text: string) => {
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+    };
+
+    beforeEach(() => {
+      fixture.detectChanges();
+      input = component.inputEl.nativeElement;
+      onChange = jasmine.createSpy('onChange');
+      component.registerOnChange(onChange);
+    });
+
+    it('should keep the typed value and the model when "-" is typed after "1" with `p-maxlength` 1 (regression)', () => {
+      component.maxlength = 1;
+
+      type('1');
+      expect(onChange).toHaveBeenCalledWith(1);
+      onChange.calls.reset();
+
+      const minus = press('-');
+      expect(minus.defaultPrevented).toBeFalse();
+
+      // O campo nativo devolve valor vazio quando o texto é inválido ('1-').
+      mockBadInput(true);
+      type('');
+
+      expect(input.value).toBe('1');
+      expect(onChange).not.toHaveBeenCalled();
+
+      mockBadInput(false);
+      type('12345');
+      expect(input.value).toBe('1');
+      expect(onChange).toHaveBeenCalledWith(1);
+    });
+
+    it('should revert the text when "-" is typed outside the start of a number without `p-maxlength`', () => {
+      type('15');
+      onChange.calls.reset();
+      press('-');
+      mockBadInput(true);
+      type('');
+
+      expect(input.value).toBe('15');
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should keep "-" typed at the start of a number', () => {
+      component.maxlength = 1;
+      type('5');
+      press('-');
+      mockBadInput(false);
+      type('-5');
+
+      expect(input.value).toBe('-5');
+      expect(onChange).toHaveBeenCalledWith(-5);
+    });
+
+    it('should keep "-" typed in an empty field', () => {
+      expect(press('-').defaultPrevented).toBeFalse();
+      mockBadInput(true);
+      type('');
+
+      expect(onChange).toHaveBeenCalledWith(null);
+    });
+
+    it('should prevent "-" when the current text is already an invalid number', () => {
+      mockBadInput(true);
+
+      expect(press('-').defaultPrevented).toBeTrue();
+    });
+
+    it('should prevent "+"', () => {
+      expect(press('+').defaultPrevented).toBeTrue();
+    });
+
+    it('shouldn`t prevent "+" and "-" used with ctrl or meta (zoom shortcuts)', () => {
+      mockBadInput(true);
+
+      expect(press('+', { ctrlKey: true }).defaultPrevented).toBeFalse();
+      expect(press('-', { metaKey: true }).defaultPrevented).toBeFalse();
+    });
+
+    it('shouldn`t count the negative sign in `p-maxlength` 1 when typing "-5"', () => {
+      component.maxlength = 1;
+      type('-5');
+
+      expect(input.value).toBe('-5');
+      expect(onChange).toHaveBeenCalledWith(-5);
+    });
+
+    it('should limit "-1234" to "-123" with `p-maxlength` 3', () => {
+      component.maxlength = 3;
+      type('-1234');
+
+      expect(input.value).toBe('-123');
+      expect(onChange).toHaveBeenCalledWith(-123);
+    });
+
+    it('shouldn`t return `maxlength` error for a negative value whose digits are within the limit', () => {
+      component.maxlength = 1;
+      input.value = '-5';
+
+      expect(component.validate(new UntypedFormControl(-5))).toBeNull();
+    });
+
+    it('should return `maxlength` error when the digits exceed the limit', () => {
+      component.maxlength = 1;
+      input.value = '-52';
+
+      expect(component.validate(new UntypedFormControl(-52))).toEqual({ maxlength: { valid: false } });
+    });
+
+    it('shouldn`t return `maxlength` error when the field is empty', () => {
+      component.maxlength = 1;
+      input.value = '';
+
+      expect(component.validate(new UntypedFormControl(null))).toBeNull();
+    });
+
+    it('should return and update `maxlength`', () => {
+      component.maxlength = 7;
+
+      expect(component.maxlength).toBe(7);
+    });
+
+    ['1-2', '+5', '5+', '5-', '1 - 2'].forEach(text => {
+      it(`should prevent pasting and dropping "${text}"`, () => {
+        const paste = fakeTextEvent(text, 'clipboardData');
+        const drop = fakeTextEvent(text, 'dataTransfer');
+
+        component.onPaste(paste);
+        component.onDrop(drop);
+
+        expect(paste.preventDefault).toHaveBeenCalled();
+        expect(drop.preventDefault).toHaveBeenCalled();
+      });
+    });
+
+    ['-5', '5', '-1.5'].forEach(text => {
+      it(`shouldn't prevent pasting "${text}"`, () => {
+        const paste = fakeTextEvent(text, 'clipboardData');
+
+        component.onPaste(paste);
+
+        expect(paste.preventDefault).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should keep the previous value when a pasted "-5" results in an invalid number', () => {
+      type('1');
+      onChange.calls.reset();
+
+      component.onPaste(fakeTextEvent('-5', 'clipboardData'));
+      mockBadInput(true);
+      type('');
+
+      expect(input.value).toBe('1');
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });
