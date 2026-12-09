@@ -67,7 +67,15 @@
 
   <po-number class="po-md-6 po-lg-3" name="max" [(ngModel)]="max" p-clean p-label="Max"> </po-number>
 
-  <po-number class="po-md-6 po-lg-3" name="maxlength" [(ngModel)]="maxlength" p-clean p-label="Maxlength"> </po-number>
+  <po-number
+    class="po-md-6 po-lg-3"
+    name="maxlength"
+    [(ngModel)]="maxlength"
+    p-clean
+    p-label="Maxlength"
+    p-help="O sinal de negativo (-) não conta no limite"
+  >
+  </po-number>
 
   <po-number class="po-md-6 po-lg-3" name="step" [(ngModel)]="step" p-clean p-label="Step"> </po-number>
 
