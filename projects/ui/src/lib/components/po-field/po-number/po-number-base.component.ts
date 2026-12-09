@@ -8,9 +8,12 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
 
   protected invalidInputValueOnBlur = false;
 
-  // Texto do campo antes da inserção de um sinal ('-') ou de um texto colado/arrastado.
-  // Usado para desfazer a inserção quando o sinal é digitado fora do início do número.
-  protected valueBeforeSign: string | undefined;
+  // Último texto do campo antes da edição atual. Usado para desfazer uma inserção que resulta em texto
+  // inválido (ex.: '1-'), independentemente da tecla que a gerou.
+  protected lastText = '';
+
+  // Indica se a edição atual substitui todo o texto do campo (texto totalmente selecionado).
+  private replacesAllText = false;
 
   /* istanbul ignore next */
   constructor(elementRef: ElementRef, cd: ChangeDetectorRef) {
@@ -20,12 +23,19 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
   eventOnInput(e: any) {
     if (!this.mask) {
       // Desfaz a inserção quando o texto resultante é um número inválido (ex.: '1-'), pois o campo nativo
-      // devolve valor vazio nesse caso e o limite de caracteres deixaria de ser aplicado.
-      const previousValue = this.valueBeforeSign;
-      this.valueBeforeSign = undefined;
+      // devolve valor vazio nesse caso e o limite de caracteres deixaria de ser aplicado. Não depende da tecla
+      // pressionada (teclados virtuais podem informar `key` como 'Unidentified').
+      const previousText = this.lastText;
+      const replacesAllText = this.replacesAllText;
+      this.replacesAllText = false;
 
-      if (previousValue && this.inputEl.nativeElement.validity.badInput) {
-        this.inputEl.nativeElement.value = previousValue;
+      if (
+        previousText &&
+        !replacesAllText &&
+        this.isInsertion(e?.inputType) &&
+        this.inputEl.nativeElement.validity.badInput
+      ) {
+        this.inputEl.nativeElement.value = previousText;
         return;
       }
 
@@ -39,7 +49,21 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
         this.inputEl.nativeElement.value = value;
       }
 
+      this.lastText = value;
       this.callOnChange(this.formatNumber(value));
+    }
+  }
+
+  // Registra o texto e a seleção antes da edição e bloqueia '+' e '-' inválido, sem depender de `event.key`.
+  onBeforeInput(event: InputEvent) {
+    const text: string = this.inputEl.nativeElement.value;
+
+    this.lastText = text;
+    this.replacesAllText = !!text && this.getSelectedText() === text;
+
+    const data = event.data ?? '';
+    if (event.cancelable && (data.includes('+') || (data.includes('-') && this.isTextInvalid()))) {
+      event.preventDefault();
     }
   }
 
@@ -58,8 +82,6 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
     if (!this.isKeyAllowed(event) || this.isSignKeyBlocked(event)) {
       event.stopPropagation();
       event.preventDefault();
-    } else if (event.key === '-') {
-      this.valueBeforeSign = this.inputEl.nativeElement.value;
     }
   }
 
@@ -105,6 +127,8 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
         // Se for o valor for undefined, deve limpar o campo
         this.inputEl.nativeElement.value = '';
       }
+
+      this.lastText = this.inputEl.nativeElement.value;
     }
 
     // Emite evento quando o model é atualizado, inclusive a primeira vez
@@ -118,7 +142,20 @@ export abstract class PoNumberBaseComponent extends PoInputGeneric {
       return false;
     }
 
-    return event.key === '+' || (event.key === '-' && this.inputEl.nativeElement.validity.badInput);
+    return event.key === '+' || (event.key === '-' && this.isTextInvalid());
+  }
+
+  private isTextInvalid(): boolean {
+    return this.inputEl.nativeElement.validity.badInput;
+  }
+
+  // Campos `type="number"` não expõem `selectionStart`/`selectionEnd`; o texto selecionado vem da API de seleção.
+  private getSelectedText(): string {
+    return window.getSelection?.()?.toString() ?? '';
+  }
+
+  private isInsertion(inputType?: string): boolean {
+    return !inputType || inputType.startsWith('insert');
   }
 
   private isEndWithDot(value: string) {
