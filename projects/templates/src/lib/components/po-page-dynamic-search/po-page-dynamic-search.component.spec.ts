@@ -1223,6 +1223,62 @@ describe('PoPageDynamicSearchComponent:', () => {
 
         expect(component['onAction']).toHaveBeenCalledWith('jhon', true);
       });
+
+      it('should call `onChangeFilters` and update `previousFilters` when `p-load` changes the filters', fakeAsync(() => {
+        component.filters = [{ property: 'status', initValue: 'active' }];
+        component.previousFilters = [...component.filters];
+        component.onLoad = () => ({ filters: [{ property: 'status', initValue: 'inactive' }] });
+        spyOn(component, 'onChangeFilters');
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.filters).toEqual([{ property: 'status', initValue: 'inactive' }]);
+        expect(component.onChangeFilters).toHaveBeenCalledWith(component.filters);
+        expect(component.previousFilters).toEqual(component.filters);
+      }));
+
+      it('should not call `onChangeFilters` when `p-load` does not change the filters', fakeAsync(() => {
+        const onLoadWithoutFilters = () => ({ title: 'New Title' });
+        const onLoadWithSameFilters = () => ({ filters: [{ property: 'status', initValue: 'active' }] });
+        spyOn(component, 'onChangeFilters');
+
+        [onLoadWithoutFilters, onLoadWithSameFilters].forEach(onLoad => {
+          component.filters = [{ property: 'status', initValue: 'active' }];
+          component.previousFilters = [...component.filters];
+          component.onLoad = onLoad;
+
+          component.ngOnInit();
+          tick();
+        });
+
+        expect(component.onChangeFilters).not.toHaveBeenCalled();
+      }));
+
+      it('should emit `p-advanced-search` with the `initValue` changed by `p-load`', fakeAsync(() => {
+        component.filters = [{ property: 'status', label: 'Status', initValue: 'active' }];
+        component.previousFilters = [...component.filters];
+        component.onLoad = () => ({ filters: [{ property: 'status', initValue: 'inactive' }] });
+        spyOn(component.advancedSearch, 'emit');
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.advancedSearch.emit).toHaveBeenCalledOnceWith({ status: 'inactive' });
+      }));
+
+      it('should not call `onChangeFilters` when the component is destroyed before `p-load` responds', fakeAsync(() => {
+        component.filters = [{ property: 'status' }];
+        component.previousFilters = [...component.filters];
+        component.onLoad = () => ({ filters: [{ property: 'status', initValue: 'active' }] });
+        spyOn(component, 'onChangeFilters');
+
+        component.ngOnInit();
+        component.ngOnDestroy();
+        tick();
+
+        expect(component.onChangeFilters).not.toHaveBeenCalled();
+      }));
     });
 
     describe('ngAfterViewInit:', () => {
@@ -1363,7 +1419,7 @@ describe('PoPageDynamicSearchComponent:', () => {
       expect(component.onChangeFilters).not.toHaveBeenCalled();
     });
 
-    it('should not evaluate the `filters` change when `visibleFixedFilters` change already handled it', () => {
+    it('should call `onChangeFilters` only once when `visibleFixedFilters` and `filters` change in the same cycle', () => {
       const changes: SimpleChanges = {
         visibleFixedFilters: {
           currentValue: true,
@@ -1389,6 +1445,33 @@ describe('PoPageDynamicSearchComponent:', () => {
       expect(component.onChangeFilters).toHaveBeenCalledTimes(1);
       expect(component.onChangeFilters).toHaveBeenCalledWith(component.filters);
       expect(component.previousFilters).toEqual(component.filters);
+    });
+
+    it('should emit `p-advanced-search` when `p-filters` with `initValue` arrive after the view init', () => {
+      spyOn(component.advancedSearch, 'emit');
+
+      fixture.componentRef.setInput('p-filters', [{ property: 'status', label: 'Status', initValue: 'active' }]);
+      fixture.detectChanges();
+
+      expect(component.advancedSearch.emit).toHaveBeenCalledOnceWith({ status: 'active' });
+    });
+
+    it('should emit `p-advanced-search` again only when `p-filters` are resent with a different content', () => {
+      const buildFilters = (initValue: string) => [{ property: 'status', label: 'Status', initValue }];
+      spyOn(component.advancedSearch, 'emit');
+
+      fixture.componentRef.setInput('p-filters', buildFilters('active'));
+      fixture.detectChanges();
+      fixture.componentRef.setInput('p-filters', buildFilters('active'));
+      fixture.detectChanges();
+
+      expect(component.advancedSearch.emit).toHaveBeenCalledTimes(1);
+
+      fixture.componentRef.setInput('p-filters', buildFilters('inactive'));
+      fixture.detectChanges();
+
+      expect(component.advancedSearch.emit).toHaveBeenCalledTimes(2);
+      expect(component.advancedSearch.emit).toHaveBeenCalledWith({ status: 'inactive' });
     });
   });
 
