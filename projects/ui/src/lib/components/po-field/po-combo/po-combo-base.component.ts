@@ -178,7 +178,15 @@ export abstract class PoComboBaseComponent implements ControlValueAccessor, OnIn
   /** Label no componente. */
   @Input('p-label') label?: string;
 
-  /** Texto de apoio para o campo. */
+  /**
+   * @description
+   *
+   * Texto de apoio para o campo.
+   *
+   * Para quebrar linhas, utilize `\n` ou a tag `<br>` (também aceita `<br/>` e `<br />`).
+   * Duas quebras seguidas geram uma linha em branco.
+   * Qualquer outra tag HTML é exibida como texto.
+   */
   @Input('p-help') help?: string;
 
   /** Nome do componente. */

@@ -80,7 +80,7 @@ export class PoHelperComponent extends PoHelperBaseComponent implements AfterVie
     if (!helperValue) {
       return [];
     }
-    return parseSafeText((helperValue as PoHelperOptions).content, PO_HELPER_ALLOWED_TAGS);
+    return parseSafeText((helperValue as PoHelperOptions).content ?? '', PO_HELPER_ALLOWED_TAGS, { lineBreaks: true });
   });
 
   constructor(private readonly cdr: ChangeDetectorRef) {

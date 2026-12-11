@@ -1,4 +1,4 @@
-import { parseSafeText, PoFormattingTag } from './safe-text-parser';
+import { parseSafeText, PoFormattingTag, splitTextLines } from './safe-text-parser';
 
 describe('parseSafeText', () => {
   const allTags: Array<PoFormattingTag> = ['b', 'i', 'u', 'strong', 'em'];
@@ -175,5 +175,111 @@ describe('parseSafeText', () => {
       const result = parseSafeText('<b>negrito</b> <i>itálico</i> <u>sublinhado</u>', []);
       expect(result).toEqual([{ text: 'negrito itálico sublinhado', bold: false, italic: false, underline: false }]);
     });
+  });
+
+  describe('with lineBreaks option', () => {
+    const opts = { lineBreaks: true };
+    const br = { text: '', lineBreak: true, bold: false, italic: false, underline: false };
+    const txt = (text: string, extra = {}) => ({ text, bold: false, italic: false, underline: false, ...extra });
+
+    it('should convert `\\n`, `\\r\\n` and `\\r` into line breaks', () => {
+      expect(parseSafeText('a\nb\r\nc\rd', allTags, opts)).toEqual([
+        txt('a'),
+        br,
+        txt('b'),
+        br,
+        txt('c'),
+        br,
+        txt('d')
+      ]);
+    });
+
+    it('should convert `<br>` variants into line breaks', () => {
+      expect(parseSafeText('a<br>b<br/>c<br />d<BR>e<Br  />f', allTags, opts).filter(f => f.lineBreak).length).toBe(5);
+    });
+
+    it('should generate two line breaks for consecutive breaks', () => {
+      expect(parseSafeText('a<br><br>b', allTags, opts)).toEqual([txt('a'), br, br, txt('b')]);
+      expect(parseSafeText('a\n\nb', allTags, opts)).toEqual([txt('a'), br, br, txt('b')]);
+    });
+
+    it('should remove `<br>` with attributes and other tags keeping only the text', () => {
+      expect(
+        parseSafeText('a<br onclick=alert(1)>b<script>x</script><img src=x onerror=alert(1)>', allTags, opts)
+      ).toEqual([txt('abx')]);
+    });
+
+    it('should keep formatting around line breaks', () => {
+      expect(parseSafeText('<b>a<br>b</b>', allTags, opts)).toEqual([
+        txt('a', { bold: true }),
+        { ...br },
+        txt('b', { bold: true })
+      ]);
+    });
+
+    it('should discard line breaks and blank fragments at the edges', () => {
+      expect(parseSafeText('\nTexto\n', allTags, opts)).toEqual([txt('Texto')]);
+      expect(parseSafeText('<br>Texto<br>', allTags, opts)).toEqual([txt('Texto')]);
+      expect(parseSafeText('\r\n Texto \n ', allTags, opts)).toEqual([txt(' Texto ')]);
+      expect(parseSafeText('\n\n<br> \n', allTags, opts)).toEqual([]);
+    });
+    it('should keep inner and double breaks while trimming the edges', () => {
+      expect(parseSafeText('\na\n\nb<br><br>c\n', allTags, opts)).toEqual([
+        txt('a'),
+        br,
+        br,
+        txt('b'),
+        br,
+        br,
+        txt('c')
+      ]);
+    });
+    it('should keep formatting and remove disallowed tags when trimming the edges', () => {
+      expect(parseSafeText('<br><b>a</b><script>x</script><br>', allTags, opts)).toEqual([
+        txt('a', { bold: true }),
+        txt('x')
+      ]);
+    });
+    it('should not generate line breaks when the option is not set', () => {
+      expect(parseSafeText('a<br>b', allTags)).toEqual([txt('ab')]);
+      expect(parseSafeText('a\nb', allTags)).toEqual([txt('a\nb')]);
+    });
+  });
+});
+
+describe('splitTextLines', () => {
+  it('should return empty array for empty values', () => {
+    expect(splitTextLines(undefined)).toEqual([]);
+    expect(splitTextLines(null)).toEqual([]);
+    expect(splitTextLines('')).toEqual([]);
+  });
+
+  it('should return a single line when there are no breaks', () => {
+    expect(splitTextLines('Texto simples')).toEqual(['Texto simples']);
+  });
+
+  it('should split by `\\n`, `\\r\\n` and `<br>` variants', () => {
+    expect(splitTextLines('a\nb\r\nc<br>d<br/>e<br />f<BR>g')).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+  });
+
+  it('should keep empty lines for consecutive breaks', () => {
+    expect(splitTextLines('a<br><br>b\n\nc')).toEqual(['a', '', 'b', '', 'c']);
+  });
+
+  it('should discard blank lines at the edges', () => {
+    expect(splitTextLines('\nTexto\n')).toEqual(['Texto']);
+    expect(splitTextLines('<br>Texto<br>')).toEqual(['Texto']);
+    expect(splitTextLines('\r\n Texto \n ')).toEqual([' Texto ']);
+  });
+  it('should return empty array for text with only breaks', () => {
+    expect(splitTextLines('\n<br>\r\n  ')).toEqual([]);
+  });
+  it('should keep inner and double breaks while trimming the edges', () => {
+    expect(splitTextLines('\na\n\nb<br><br>c\n')).toEqual(['a', '', 'b', '', 'c']);
+  });
+  it('should keep other tags and `<br>` with attributes as text', () => {
+    expect(splitTextLines('<script>alert(1)</script><br onclick=alert(1)><img src=x onerror=alert(1)>')).toEqual([
+      '<script>alert(1)</script><br onclick=alert(1)><img src=x onerror=alert(1)>'
+    ]);
   });
 });
