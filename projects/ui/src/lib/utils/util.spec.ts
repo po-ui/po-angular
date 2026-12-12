@@ -1679,7 +1679,9 @@ describe('replaceFormatSeparator: ', () => {
     const newFormat = UtilFunctions.replaceFormatSeparator(format, separator);
     expect(newFormat).toBe(expectedFormat);
   });
+});
 
+describe('sortArrayOfObjects: ', () => {
   it('should sort the array of objects in ascending order based on the country key', () => {
     const items = [{ country: 'japao' }, { country: 'brasil' }, { country: 'china' }];
     const sortedItems = UtilFunctions.sortArrayOfObjects(items, 'country', true);
@@ -1721,6 +1723,50 @@ describe('replaceFormatSeparator: ', () => {
       { country: 'brasil', id: 3 },
       { country: 'china', id: 2 },
       { country: 'japao', id: 1 }
+    ]);
+  });
+
+  it('should sort null values first in ascending order', () => {
+    const items = [{ country: 'brasil' }, { country: null }, { country: 'argentina' }];
+
+    const sortedItems = UtilFunctions.sortArrayOfObjects(items, 'country', true);
+
+    expect(sortedItems).toEqual([{ country: null }, { country: 'argentina' }, { country: 'brasil' }]);
+  });
+
+  it('should sort undefined values last in descending order', () => {
+    const items = [{ country: 'brasil' }, { country: undefined }, { country: 'argentina' }];
+
+    const sortedItems = UtilFunctions.sortArrayOfObjects(items, 'country', false);
+
+    expect(sortedItems).toEqual([{ country: 'brasil' }, { country: 'argentina' }, { country: undefined }]);
+  });
+
+  it('should consider two null values equal when sorting', () => {
+    const items = [
+      { country: null, id: 1 },
+      { country: null, id: 2 }
+    ];
+
+    const sortedItems = UtilFunctions.sortArrayOfObjects(items, 'country', true);
+
+    expect(sortedItems).toEqual([
+      { country: null, id: 1 },
+      { country: null, id: 2 }
+    ]);
+  });
+
+  it('should consider null and undefined values equal when sorting', () => {
+    const items = [
+      { country: null, id: 1 },
+      { country: undefined, id: 2 }
+    ];
+
+    const sortedItems = UtilFunctions.sortArrayOfObjects(items, 'country', true);
+
+    expect(sortedItems).toEqual([
+      { country: null, id: 1 },
+      { country: undefined, id: 2 }
     ]);
   });
 });
