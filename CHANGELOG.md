@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [21.41.0](https://github.com/po-ui/po-angular/compare/v21.40.0...v21.41.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dynamic-search:** corrige busca inicial com initValue assincrono ([c0bd3cb](https://github.com/po-ui/po-angular/commit/c0bd3cb973565105f57fc0e4e59cbd2eb60b41b0))
+* **dynamic-search:** dispara busca inicial com filtros do p-load ([5f8e796](https://github.com/po-ui/po-angular/commit/5f8e796140049c76766082b33a6cf142788e8b03))
+* **upload:** atualiza valores após limpeza do model ([113ccf3](https://github.com/po-ui/po-angular/commit/113ccf3b393be5647a9bb69914fdb08a487a4a91))
+
+
+### Features
+
+Compatibilidade com @totvs/thf-components@21.41.0
+
 ## [21.40.0](https://github.com/po-ui/po-angular/compare/v21.39.0...v21.40.0) (2026-12-07)
 
 
