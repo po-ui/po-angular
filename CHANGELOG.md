@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [21.32.11](https://github.com/po-ui/po-angular/compare/v21.32.10...v21.32.11) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dynamic-search:** corrige busca inicial com initValue assincrono ([ce8652b](https://github.com/po-ui/po-angular/commit/ce8652b36565833b0b7bb4ca402756b756574b8e))
+* **dynamic-search:** dispara busca inicial com filtros do p-load ([65ac8b7](https://github.com/po-ui/po-angular/commit/65ac8b75af43f84864e0bebbea633024a6b6fabc))
+
 ### [21.32.10](https://github.com/po-ui/po-angular/compare/v21.32.9...v21.32.10) (2026-12-10)
 
 Compatibilidade com @totvs/thf-components@21.32.10
