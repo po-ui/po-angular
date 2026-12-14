@@ -137,6 +137,33 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
    */
   integer = input<boolean, unknown>(false, { alias: 'p-integer', transform: convertToBoolean });
 
+  /**
+   * @optional
+   *
+   * @description
+   *
+   * Indica a quantidade máxima de caracteres que o campo aceita.
+   *
+   * > O sinal de negativo (`-`) não conta no limite. Com `p-maxlength="3"`, por exemplo, é possível digitar `-123`.
+   *
+   * > O sinal de negativo só é aceito no início do número e o sinal de positivo (`+`) não é aceito.
+   * Textos colados ou arrastados para o campo que contenham `-` fora do início ou `+` são recusados.
+   *
+   * > Para substituir o valor por um número negativo, selecione todo o texto do campo e digite `-`.
+   * Com apenas parte do texto selecionada, o `-` que ficaria fora do início do número é desfeito
+   * e o texto anterior é restaurado, com o cursor posicionado no fim do campo.
+   *
+   * > Depois de digitar `-` sobre o texto selecionado, o desfazer do navegador (`Ctrl+Z`) restaura o texto
+   * anterior à seleção e o refazer (`Ctrl+Y`) não tem efeito.
+   */
+  @Input('p-maxlength') override set maxlength(value: number) {
+    super.maxlength = value;
+  }
+
+  override get maxlength() {
+    return super.maxlength;
+  }
+
   id = `po-number[${uuid()}]`;
 
   literals = poNumberLiteralsDefault[inject(PoLanguageService).getShortLanguage()];
@@ -180,11 +207,11 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
   }
 
   onPaste(event: ClipboardEvent) {
-    this.preventNonIntegerText(event, event.clipboardData?.getData('text'));
+    this.preventInvalidText(event, event.clipboardData?.getData('text'));
   }
 
   onDrop(event: DragEvent) {
-    this.preventNonIntegerText(event, event.dataTransfer?.getData('text'));
+    this.preventInvalidText(event, event.dataTransfer?.getData('text'));
   }
 
   extraValidation(abstractControl: AbstractControl): { [key: string]: any } {
@@ -275,8 +302,11 @@ export class PoNumberComponent extends PoNumberBaseComponent implements OnChange
     return this.integer() && hasLimit && Number.isFinite(Number(limit)) ? round(Number(limit)) : limit;
   }
 
-  private preventNonIntegerText(event: Event, text = '') {
-    if (this.integer() && !/^-?\d+$/.test(text.trim())) {
+  private preventInvalidText(event: Event, text = '') {
+    const trimmedText = text.trim();
+    const hasInvalidSign = trimmedText.includes('+') || trimmedText.lastIndexOf('-') > 0;
+
+    if (hasInvalidSign || (this.integer() && !/^-?\d+$/.test(trimmedText))) {
       event.preventDefault();
     }
   }
