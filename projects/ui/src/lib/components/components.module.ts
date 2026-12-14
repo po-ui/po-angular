@@ -36,6 +36,7 @@ import { PoNavbarModule } from './po-navbar/po-navbar.module';
 import { PoOverlayModule } from './po-overlay/po-overlay.module';
 import { PoPageSlideModule } from './po-page/po-page-slide/po-page-slide.module';
 import { PoPageModule } from './po-page/po-page.module';
+import { PoPaginationModule } from './po-pagination/po-pagination.module';
 import { PoPopoverModule } from './po-popover/po-popover.module';
 import { PoPopupModule } from './po-popup/po-popup.module';
 import { PoProgressModule } from './po-progress/po-progress.module';
@@ -86,6 +87,7 @@ const PO_MODULES = [
   PoNavbarModule,
   PoOverlayModule,
   PoPageModule,
+  PoPaginationModule,
   PoPopoverModule,
   PoPopupModule,
   PoProgressModule,
