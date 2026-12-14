@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [19.39.31](https://github.com/po-ui/po-angular/compare/v19.39.30...v19.39.31) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dynamic-search:** corrige busca inicial com initValue assincrono ([1770dc7](https://github.com/po-ui/po-angular/commit/1770dc702ea0fa0d3782f7c56e86f30d01d02993))
+* **dynamic-search:** dispara busca inicial com filtros do p-load ([b5b8fba](https://github.com/po-ui/po-angular/commit/b5b8fba83e53d63cb3b62a6f454d1047f9a872ab))
+* **upload:** atualiza valores após limpeza do model ([35aac9e](https://github.com/po-ui/po-angular/commit/35aac9e53d37a7d7bc8ace96f27cd6dc753f69e3))
+
 ### [19.39.30](https://github.com/po-ui/po-angular/compare/v19.39.29...v19.39.30) (2026-12-07)
 
 
