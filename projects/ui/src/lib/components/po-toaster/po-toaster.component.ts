@@ -8,7 +8,8 @@ import {
   Renderer2,
   SimpleChanges,
   ViewChild,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { Subject } from 'rxjs';
@@ -37,10 +38,13 @@ const SPACE_BETWEEN_TOASTERS = 8;
  *  <file name="sample-po-toaster-labs/sample-po-toaster-labs.component.html"> </file>
  *  <file name="sample-po-toaster-labs/sample-po-toaster-labs.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory feedback
  */
 @Component({
   selector: 'po-toaster',
   templateUrl: './po-toaster.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoToasterComponent extends PoToasterBaseComponent implements AfterViewInit, OnDestroy, OnChanges {

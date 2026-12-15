@@ -1,4 +1,4 @@
-import { Component, ViewContainerRef, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { PoButtonGroupBaseComponent } from './po-button-group-base.component';
 
@@ -32,10 +32,13 @@ import { PoButtonGroupBaseComponent } from './po-button-group-base.component';
  *  <file name="sample-po-button-group-post/sample-po-button-group-post.component.html"> </file>
  *  <file name="sample-po-button-group-post/sample-po-button-group-post.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory actions
  */
 @Component({
   selector: 'po-button-group',
   templateUrl: './po-button-group.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoButtonGroupComponent extends PoButtonGroupBaseComponent {}

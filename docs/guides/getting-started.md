@@ -1,18 +1,22 @@
+---
+category: getting-started
+order: 1
+---
 [comment]: # (@label Primeiros passos)
 [comment]: # (@link guides/getting-started)
 
 ### Pré-requisitos
 
-Para começar a utilizar o **PO UI** é pré-requisito ter o `Node.js` instalado (versão 20.11.x ou acima) e o seu gerenciador de pacote favorito na versão mais atual. Caso você ainda não tenha instalado o pacote `@angular/cli`, instale-o via `npm` ou `yarn`.
+Para começar a utilizar o **PO UI** é pré-requisito ter o `Node.js` instalado (versão 24.22.1 e acima) e o seu gerenciador de pacote favorito na versão mais atual. Caso você ainda não tenha instalado o pacote `@angular/cli`, instale-o via `npm` ou `yarn`.
 
 Instalando com npm:
 ```
-npm i -g @angular/cli@21
+npm i -g @angular/cli@22
 ```
 
 Caso prefira instalar com o yarn:
 ```
-yarn global add @angular/cli@21
+yarn global add @angular/cli@22
 ```
 
 ### Passo 1 - Crie o seu primeiro projeto
@@ -36,26 +40,24 @@ Veja abaixo a lista de dependências e as versões compatíveis, elas devem ser 
 
 ```json
   "dependencies": {
-    "@angular/animations": "~21.2.17",
-    "@angular/common": "~21.2.17",
-    "@angular/compiler": "~21.2.17",
-    "@angular/core": "~21.2.17",
-    "@angular/forms": "~21.2.17",
-    "@angular/platform-browser": "~21.2.17",
-    "@angular/platform-browser-dynamic": "~21.2.17",
-    "@angular/router": "~21.2.17",
+    "@angular/common": "~22.2.1",
+    "@angular/compiler": "~22.2.1",
+    "@angular/core": "~22.2.1",
+    "@angular/forms": "~22.2.1",
+    "@angular/platform-browser": "~22.2.1",
+    "@angular/router": "~22.2.1",
     "rxjs": "~7.8.1",
     "tslib": "^2.6.2",
     "zone.js": "~0.15.0"
     ...
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "~21.2.17",
-    "@angular-devkit/schematics": "~21.2.17",
-    "@angular/cli": "~21.2.17",
-    "@angular/compiler-cli": "~21.2.17",
+    "@angular-devkit/schematics": "~22.2.1",
+    "@angular/build": "~22.2.1",
+    "@angular/cli": "~22.2.1",
+    "@angular/compiler-cli": "~22.2.1",
     ...
-    "typescript": "~5.9.3"
+    "typescript": "~6.0.3"
   }
 ```
 
@@ -71,27 +73,11 @@ Caso prefira instalar com o yarn:
 yarn install
 ```
 
-### Observação para Angular 19+/21+
+### Observação para Angular 19+
 
-Em versões mais recentes do Angular, o projeto pode utilizar o novo build system baseado em **@angular/build**. Caso ocorra o erro:
+Em versões mais recentes do Angular, o projeto utiliza, por padrão, novo build system baseado em **@angular/build**. 
 
-```
-Could not find the @angular/build:dev-server builder's package
-```
-
-Verifique se o pacote está declarado em **devDependencies**:
-
-```
-npm install -D @angular/build
-```
-
-ou
-
-```
-pnpm install -D @angular/build
-```
-
-Além disso, valide no arquivo angular.json se o builder está configurado para **@angular/build:***:
+Verifique se o pacote está declarado em **devDependencies**. Além disso, valide no arquivo angular.json se o builder está configurado para **@angular/build:***:
 
 ```
 "projects": {
@@ -108,10 +94,9 @@ Além disso, valide no arquivo angular.json se o builder está configurado para 
 }
 ```
 
-Se o **builder** for **@angular/build:***, o pacote **@angular/build** deve estar instalado. Caso esteja utilizando **@angular-devkit/build-angular**, o comportamento será o modelo tradicional.
 Para maiores informações veja na documentação oficial do [Angular](https://angular.dev/tools/cli/build-system-migration).
 
-### Passo 2 - Adiconando o pacote @po-ui/ng-components
+### Passo 2 - Adicionando o pacote @po-ui/ng-components
 
 Utilizando o comando `ng add` do [Angular CLI](https://cli.angular.io/), vamos adicionar o **Po** em seu projeto e o mesmo se encarregará de configurar o tema, instalar o pacote e importar o módulo do **Po**. Além de importar também o modulo **HttpClientModule**.
 

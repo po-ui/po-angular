@@ -10,7 +10,8 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { PoLanguageService } from '../../services/po-language/po-language.service';
@@ -85,10 +86,14 @@ const poTabsMaxNumberOfTabs = 5;
  *  <file name="sample-po-tabs-business-conf/sample-po-tabs-business-conf.component.html"> </file>
  *  <file name="sample-po-tabs-business-conf/sample-po-tabs-business-conf.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory navigation
+ * @docsShortcut containers
  */
 @Component({
   selector: 'po-tabs',
   templateUrl: './po-tabs.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoTabsComponent extends PoTabsBaseComponent implements OnInit, AfterViewInit, OnDestroy, AfterContentInit {
