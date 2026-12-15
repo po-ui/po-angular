@@ -702,12 +702,27 @@ export function sortArrayOfObjects(items, key, isAscendingOrder) {
       const valueA = a[key];
       const valueB = b[key];
 
+      const valueAIsMissing = valueA === null || valueA === undefined;
+      const valueBIsMissing = valueB === null || valueB === undefined;
+
+      if (valueAIsMissing && valueBIsMissing) {
+        return 0;
+      }
+
+      if (valueAIsMissing) {
+        return isAscendingOrder ? -1 : 1;
+      }
+
+      if (valueBIsMissing) {
+        return isAscendingOrder ? 1 : -1;
+      }
+
       if (typeof valueA === 'number' && typeof valueB === 'number') {
         return isAscendingOrder ? valueA - valueB : valueB - valueA;
-      } else {
-        const compareResult = valueA.toString().localeCompare(valueB.toString());
-        return isAscendingOrder ? compareResult : -compareResult;
       }
+
+      const compareResult = valueA.toString().localeCompare(valueB.toString());
+      return isAscendingOrder ? compareResult : -compareResult;
     });
   }
 }
