@@ -441,12 +441,14 @@ export class PoMultiselectComponent
   }
 
   scrollToSelectedOptions() {
-    if (this.selectedOptions && this.selectedOptions.length) {
-      const index = this.options.findIndex(
-        option => option[this.fieldValue] === this.selectedOptions[0][this.fieldValue]
-      );
-      this.dropdown.scrollTo(index);
+    if (!this.dropdown || !this.selectedOptions?.length) {
+      return;
     }
+
+    const firstSelectedValue = this.selectedOptions[0]?.[this.fieldValue];
+    const index = this.options?.findIndex(option => option?.[this.fieldValue] === firstSelectedValue) ?? -1;
+
+    this.dropdown.scrollTo?.(Math.max(index, 0));
   }
 
   setVisibleOptionsDropdown(options) {
@@ -474,8 +476,8 @@ export class PoMultiselectComponent
   }
 
   focusOnFirstItem() {
-    const items = this.dropdown.listbox.element.nativeElement.querySelectorAll('.po-listbox-item-type-check');
-    const item = items.length > 0 ? (items[0] as HTMLElement) : null;
+    const items = this.dropdown?.listbox?.element?.nativeElement?.querySelectorAll('.po-listbox-item-type-check');
+    const item = items?.length > 0 ? (items[0] as HTMLElement) : null;
     if (item) {
       item.focus();
     } else {
@@ -743,6 +745,10 @@ export class PoMultiselectComponent
   };
 
   private open(): void {
+    if (!this.dropdown) {
+      return;
+    }
+
     this.dropdownIcon = 'ICON_ARROW_UP';
     this.dropdownOpen = true;
 
@@ -779,8 +785,14 @@ export class PoMultiselectComponent
   }
 
   private setPositionDropdown(): void {
+    const container = this.dropdown?.container?.nativeElement;
+
+    if (!container) {
+      return;
+    }
+
     this.controlPosition.setElements(
-      this.dropdown.container.nativeElement,
+      container,
       poMultiselectContainerOffset,
       this.inputElement,
       ['top', 'bottom'],
