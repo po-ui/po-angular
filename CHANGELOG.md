@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [21.32.13](https://github.com/po-ui/po-angular/compare/v21.32.12...v21.32.13) (2026-12-18)
+
+Compatibilidade com @totvs/thf-components@21.32.13
+
 ### [21.32.12](https://github.com/po-ui/po-angular/compare/v21.32.11...v21.32.12) (2026-12-15)
 
 
