@@ -387,6 +387,52 @@ describe('PoMultiselectComponent:', () => {
     expect(component.dropdown.scrollTo).not.toHaveBeenCalled();
   });
 
+  it('scrollToSelectedOptions: shouldn`t throw if dropdown is undefined', () => {
+    component.options = [{ label: 'label', value: 1 }];
+    component.selectedOptions = [{ label: 'label', value: 1 }];
+    component.dropdown = undefined;
+
+    expect(() => component.scrollToSelectedOptions()).not.toThrow();
+  });
+
+  it('scrollToSelectedOptions: shouldn`t throw if selectedOptions is undefined', () => {
+    fixture.detectChanges();
+    spyOn(component.dropdown, 'scrollTo');
+    component.selectedOptions = undefined;
+
+    expect(() => component.scrollToSelectedOptions()).not.toThrow();
+    expect(component.dropdown.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('scrollToSelectedOptions: should call dropdown.scrollTo with 0 if selected option isn`t found in options', () => {
+    component.options = [{ label: 'label', value: 1 }];
+    component.selectedOptions = [{ label: 'other', value: 99 }];
+    fixture.detectChanges();
+    spyOn(component.dropdown, 'scrollTo');
+
+    component.scrollToSelectedOptions();
+
+    expect(component.dropdown.scrollTo).toHaveBeenCalledWith(0);
+  });
+
+  it('scrollToSelectedOptions: should call dropdown.scrollTo with 0 if options is undefined', () => {
+    component.selectedOptions = [{ label: 'label', value: 1 }];
+    fixture.detectChanges();
+    component.options = undefined;
+    spyOn(component.dropdown, 'scrollTo');
+
+    expect(() => component.scrollToSelectedOptions()).not.toThrow();
+    expect(component.dropdown.scrollTo).toHaveBeenCalledWith(0);
+  });
+
+  it('scrollToSelectedOptions: shouldn`t throw if dropdown has no scrollTo method', () => {
+    component.options = [{ label: 'label', value: 1 }];
+    component.selectedOptions = [{ label: 'label', value: 1 }];
+    component.dropdown = {};
+
+    expect(() => component.scrollToSelectedOptions()).not.toThrow();
+  });
+
   it('should set visibleOptionsDropdown', () => {
     component.visibleOptionsDropdown = [];
     component.setVisibleOptionsDropdown([{ label: 'label', value: 1 }]);
@@ -1462,6 +1508,56 @@ describe('PoMultiselectComponent:', () => {
       expect(scrollToSelectedOptionsSpy).toHaveBeenCalled();
       expect(detectChangesSpy).toHaveBeenCalled();
       expect(setPositionDropdownSpy).toHaveBeenCalled();
+    });
+
+    it('open: shouldn`t throw nor open the dropdown if dropdown is undefined', () => {
+      component.dropdownOpen = false;
+      component.selectedOptions = [{ label: 'label', value: 1 }];
+      component.dropdown = undefined;
+      const initializeListenersSpy = spyOn(component, <any>'initializeListeners');
+      const scrollToSelectedOptionsSpy = spyOn(component, 'scrollToSelectedOptions');
+
+      expect(() => component['open']()).not.toThrow();
+      expect(component.dropdownOpen).toBe(false);
+      expect(component.dropdownIcon).toBe('ICON_ARROW_DOWN');
+      expect(initializeListenersSpy).not.toHaveBeenCalled();
+      expect(scrollToSelectedOptionsSpy).not.toHaveBeenCalled();
+    });
+
+    it('open: shouldn`t throw when closing and reopening quickly with selected options', () => {
+      component.options = [
+        { label: 'label', value: 1 },
+        { label: 'label2', value: 2 }
+      ];
+      component.selectedOptions = [{ label: 'label2', value: 2 }];
+      fixture.detectChanges();
+
+      expect(() => {
+        component.controlDropdownVisibility(true);
+        component.controlDropdownVisibility(false);
+        component.controlDropdownVisibility(true);
+      }).not.toThrow();
+      expect(component.dropdownOpen).toBe(true);
+    });
+
+    it('setPositionDropdown: shouldn`t call controlPosition.setElements if dropdown container is undefined', () => {
+      component.dropdown = {};
+      const setElementsSpy = spyOn(component['controlPosition'], 'setElements');
+      const adjustContainerPositionSpy = spyOn(component, <any>'adjustContainerPosition');
+
+      expect(() => component['setPositionDropdown']()).not.toThrow();
+      expect(setElementsSpy).not.toHaveBeenCalled();
+      expect(adjustContainerPositionSpy).not.toHaveBeenCalled();
+    });
+
+    it('focusOnFirstItem: should close and focus input if dropdown is undefined', () => {
+      component.dropdown = undefined;
+      const inputFocusSpy = spyOn(component.inputElement.nativeElement, 'focus');
+      const closeSpy = spyOn(component, <any>'close');
+
+      expect(() => component.focusOnFirstItem()).not.toThrow();
+      expect(closeSpy).toHaveBeenCalled();
+      expect(inputFocusSpy).toHaveBeenCalled();
     });
 
     it('removeListeners: should remove click, resize and scroll listeners.', () => {
