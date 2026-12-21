@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [21.42.0](https://github.com/po-ui/po-angular/compare/v21.41.0...v21.42.0) (2026-12-21)
+
+
+### Features
+
+* **helper:** exibe quebras de linha no conteúdo do popover ([b8fe914](https://github.com/po-ui/po-angular/commit/b8fe91419819b75ffe90b9ed5fb6fb7fff2f63fd))
+
+
+### Bug Fixes
+
+* **code-editor:** corrige redimensionamento do editor ([a79b6d2](https://github.com/po-ui/po-angular/commit/a79b6d225f3d2338c3980ea54f7723702684524d))
+* **dependencies:** corrige vulnerabilidades high e critical ([9931e48](https://github.com/po-ui/po-angular/commit/9931e486cad44b996aa243e82c21b19009b5d05f))
+
 ### [21.41.0](https://github.com/po-ui/po-angular/compare/v21.40.0...v21.41.0) (2026-12-14)
 
 
