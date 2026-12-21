@@ -4,6 +4,7 @@ import { convertToBoolean, getDefaultSizeFn, validateSizeFn } from '../../utils/
 import { PO_CONTROL_POSITIONS } from './../../services/po-control-position/po-control-position.constants';
 
 import { PoFieldSize } from '../../enums/po-field-size.enum';
+import { PoDropdownAction } from '../po-dropdown/po-dropdown-action.interface';
 import { PoPopupAction } from './po-popup-action.interface';
 
 const poPopupDefaultPosition = 'bottom-left';
@@ -87,8 +88,14 @@ export class PoPopupBaseComponent {
   private _size?: string = undefined;
   private _target: any;
 
-  // Indica se há um listbox com subitens
-  @Input('p-listbox-subitems') listboxSubitems = false;
+  get computedListboxSubitems(): boolean {
+    if (!this._actions || this._actions.length === 0) {
+      return false;
+    }
+    return this._actions.some(
+      (action: PoDropdownAction) => (action.subItems && action.subItems.length > 0) || !!action.$subItemTemplate
+    );
+  }
 
   // template-icon
   @Input('p-template-icon') templateIcon = false;
