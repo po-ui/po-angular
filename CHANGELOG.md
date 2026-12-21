@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [19.39.32](https://github.com/po-ui/po-angular/compare/v19.39.31...v19.39.32) (2026-12-21)
+
+
+### Bug Fixes
+
+* **code-editor:** corrige redimensionamento do editor ([e026c00](https://github.com/po-ui/po-angular/commit/e026c00828ab5d1f785f9b86de31d2ca82176b81))
+* **dependencies:** corrige vulnerabilidades high e critical ([dda6376](https://github.com/po-ui/po-angular/commit/dda6376bfd8dcf669bd113d399e9c820bc9bdcfc))
+
 ### [19.39.31](https://github.com/po-ui/po-angular/compare/v19.39.30...v19.39.31) (2026-12-14)
 
 
