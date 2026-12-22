@@ -7,6 +7,7 @@ import { PoButtonGroupBaseComponent } from './po-button-group-base.component';
 import { PoButtonGroupComponent } from './po-button-group.component';
 import { PoButtonGroupItem } from './po-button-group-item.interface';
 import { PoButtonGroupModule } from './po-button-group.module';
+import { PoTooltipDirective } from '../../directives/po-tooltip/po-tooltip.directive';
 
 describe('PoButtonGroupComponent:', () => {
   let component: PoButtonGroupComponent;
@@ -114,11 +115,10 @@ describe('PoButtonGroupComponent:', () => {
     });
 
     it('should contain tooltip directive', () => {
-      const buttons = containerButtons.querySelectorAll('.po-button-group');
+      const tooltips = fixture.debugElement.queryAll(By.directive(PoTooltipDirective));
 
-      const buttonEnabled = buttons[0];
-
-      expect(buttonEnabled.outerHTML).toContain('p-tooltip');
+      expect(tooltips.length).toBe(fakeButtons.length);
+      expect(tooltips[0].injector.get(PoTooltipDirective).tooltip).toBe('teste 1');
     });
 
     it(`should contain 'tooltip' in body if button is 'enabled' and contains 'tooltip' property.`, fakeAsync(() => {
@@ -150,5 +150,60 @@ describe('PoButtonGroupComponent:', () => {
         expect(poTooltip).toBeNull();
       });
     }));
+
+    describe('tooltipPosition:', () => {
+      const getPositions = () =>
+        fixture.debugElement
+          .queryAll(By.directive(PoTooltipDirective))
+          .map(el => el.injector.get(PoTooltipDirective).tooltipPosition);
+
+      it('should use `bottom` when `tooltipPosition` is not defined', () => {
+        expect(getPositions()).toEqual(['bottom', 'bottom', 'bottom']);
+      });
+
+      it('should apply `tooltipPosition` individually on each button', () => {
+        fixture.componentRef.setInput('p-buttons', [
+          { label: 'a', action: () => {}, tooltip: 't1', tooltipPosition: 'top' },
+          { label: 'b', action: () => {}, tooltip: 't2', tooltipPosition: 'right-top' },
+          { label: 'c', action: () => {}, tooltip: 't3' }
+        ]);
+        fixture.detectChanges();
+
+        expect(getPositions()).toEqual(['top', 'right-top', 'bottom']);
+      });
+
+      it('should use `bottom` when `tooltipPosition` is invalid', () => {
+        fixture.componentRef.setInput('p-buttons', [
+          { label: 'a', action: () => {}, tooltip: 't1', tooltipPosition: 'invalid' }
+        ]);
+        fixture.detectChanges();
+
+        expect(getPositions()).toEqual(['bottom']);
+      });
+
+      it('should accept all valid positions', () => {
+        const valid = [
+          'top',
+          'top-left',
+          'top-right',
+          'right',
+          'right-top',
+          'right-bottom',
+          'bottom',
+          'bottom-left',
+          'bottom-right',
+          'left',
+          'left-top',
+          'left-bottom'
+        ];
+        fixture.componentRef.setInput(
+          'p-buttons',
+          valid.map(position => ({ label: position, action: () => {}, tooltip: 't', tooltipPosition: position }))
+        );
+        fixture.detectChanges();
+
+        expect(getPositions()).toEqual(valid);
+      });
+    });
   });
 });
