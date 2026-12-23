@@ -21,7 +21,7 @@
     ]
   },
   "dependencies": {
-    "@angular/cdk": "~22.2.1",
+    "@angular/cdk": "~22.3.5",
     "@po-ui/style": "0.0.0-PLACEHOLDER",
     "@po-ui/ng-schematics": "0.0.0-PLACEHOLDER",
     "driver.js": "~1.4.0",
