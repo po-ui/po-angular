@@ -11,7 +11,8 @@ import {
   IterableDiffers,
   Renderer2,
   TemplateRef,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -51,10 +52,13 @@ import { PoListViewDetailTemplateDirective } from './po-list-view-detail-templat
  *  <file name="sample-po-list-view-hiring-processes/sample-po-list-view-hiring-processes.component.ts"> </file>
  *  <file name="sample-po-list-view-hiring-processes/sample-po-list-view-hiring-processes.service.ts"> </file>
  * </example>
+ *
+ * @docsCategory tables-lists
  */
 @Component({
   selector: 'po-list-view',
   templateUrl: './po-list-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoListViewComponent

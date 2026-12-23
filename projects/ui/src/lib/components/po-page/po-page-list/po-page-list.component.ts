@@ -10,7 +10,8 @@ import {
   SimpleChange,
   ViewChild,
   ViewContainerRef,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -43,10 +44,13 @@ import { PoPageListBaseComponent } from './po-page-list-base.component';
  *  <file name="sample-po-page-list-hiring-processes/sample-po-page-list-hiring-processes.component.ts"> </file>
  *  <file name="sample-po-page-list-hiring-processes/sample-po-page-list-hiring-processes.service.ts"> </file>
  * </example>
+ *
+ * @docsCategory pages
  */
 @Component({
   selector: 'po-page-list',
   templateUrl: './po-page-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoPageListComponent

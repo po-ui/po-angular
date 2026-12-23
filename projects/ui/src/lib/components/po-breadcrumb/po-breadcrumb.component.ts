@@ -7,7 +7,8 @@ import {
   OnDestroy,
   Renderer2,
   ViewChild,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { PoBreadcrumbBaseComponent } from './po-breadcrumb-base.component';
@@ -44,10 +45,13 @@ export const poBreadcrumbLiterals: object = {
  *  <file name="sample-po-breadcrumb-labs/sample-po-breadcrumb-labs.component.html"> </file>
  *  <file name="sample-po-breadcrumb-labs/sample-po-breadcrumb-labs.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory navigation
  */
 @Component({
   selector: 'po-breadcrumb',
   templateUrl: './po-breadcrumb.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoBreadcrumbComponent extends PoBreadcrumbBaseComponent implements AfterViewInit, DoCheck, OnDestroy {
