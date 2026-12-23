@@ -38,6 +38,10 @@ const providers = [
  *
  * O `po-email` é um input específico para receber E-mail, com o pattern já configurado.
  *
+ * Na parte local do e-mail (antes do `@`) é aceito o caractere `+` (subendereçamento), por exemplo
+ * `usuario+tag@dominio.com`, desde que esteja entre letras ou números. Os demais caracteres especiais continuam
+ * sendo rejeitados e o `+` não é aceito no domínio.
+ *
  * @example
  *
  * <example name="po-email-basic" title="PO Email Basic">
@@ -73,6 +77,8 @@ export class PoEmailComponent extends PoInputGeneric implements AfterViewInit, O
   // - não há limite de caracteres.
   // - não pode haver espaços em branco, caracteres acentuados, caracteres especiais ou símbolos.
   // - pode começar com letras, números, hífen ou undescore (underline).
+  // - é permitido o caractere `+` (subendereçamento, ex.: usuario+tag@dominio.com), desde que esteja
+  //   entre letras ou números. Hífen, underscore e ponto não contam como letra ou número.
   //
   // Depois do símbolo @:
   // - o domínio tem um limite de até 66 caracteres após um separador.
@@ -81,6 +87,13 @@ export class PoEmailComponent extends PoInputGeneric implements AfterViewInit, O
   // - após o primeiro separador é permitido apenas letras.
   // - não pode haver espaços em branco, caracteres acentuados, caracteres especiais ou símbolos.
   //
+  // Estrutura do bloco de '+' (sub-endereçamento), que aparece no primeiro bloco e após cada ponto:
+  // (?:[\w-]*[A-Za-z0-9]\+(?=[A-Za-z0-9]))*
+  // - [\w-]*[A-Za-z0-9] : trecho que antecede o '+', terminando em letra ou número;
+  // - \+ : o caractere '+';
+  // - (?=[A-Za-z0-9]) : o '+' deve ser seguido de letra ou número (não pode ser o último caractere do bloco);
+  // - o grupo se repete (*) e é seguido por [\w-]+, que consome o restante do bloco.
+  //
   // Limite total de 254 caracteres para o e-mail.
   //
   // As recomendações foram consultadas nas RFC 1034, RFC 5321 e RFC 5322.
@@ -88,7 +101,7 @@ export class PoEmailComponent extends PoInputGeneric implements AfterViewInit, O
   // RFC 1034 - https://datatracker.ietf.org/doc/html/rfc1034#section-3
   // RFC 5321 - https://datatracker.ietf.org/doc/html/rfc5321#section-4.5.3.1
   // RFC 5322 - https://datatracker.ietf.org/doc/html/rfc5322#section-3.4
-  pattern = '^([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([A-Za-z]{2,66}(?:\\.[A-Za-z]{2})?)$';
+  pattern = String.raw`^((?:(?:[\w-]*[A-Za-z0-9]\+(?=[A-Za-z0-9]))*[\w-]+)(?:\.(?:(?:[\w-]*[A-Za-z0-9]\+(?=[A-Za-z0-9]))*[\w-]+))*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([A-Za-z]{2,66}(?:\.[A-Za-z]{2})?)$`;
 
   mask = '';
 
