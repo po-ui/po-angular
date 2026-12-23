@@ -66,4 +66,32 @@ export interface PoButtonGroupItem {
    * Define a mensagem a ser exibida ao posicionar o *mouse* sobre o botão.
    */
   tooltip?: string;
+
+  /**
+   * @optional
+   *
+   * @description
+   *
+   * Define a posição em que o tooltip do botão será exibido em relação a ele. Cada botão do grupo possui
+   * a sua própria posição. O tooltip é rotacionado automaticamente para se adequar à tela, caso necessário.
+   *
+   * Posições válidas:
+   * - `right`: Posiciona o tooltip no lado direito do botão.
+   * - `right-bottom`: Posiciona o tooltip no lado direito inferior do botão.
+   * - `right-top`: Posiciona o tooltip no lado direito superior do botão.
+   * - `bottom`: Posiciona o tooltip abaixo do botão.
+   * - `bottom-left`: Posiciona o tooltip abaixo e à esquerda do botão.
+   * - `bottom-right`: Posiciona o tooltip abaixo e à direita do botão.
+   * - `left`: Posiciona o tooltip no lado esquerdo do botão.
+   * - `left-top`: Posiciona o tooltip no lado esquerdo superior do botão.
+   * - `left-bottom`: Posiciona o tooltip no lado esquerdo inferior do botão.
+   * - `top`: Posiciona o tooltip acima do botão.
+   * - `top-right`: Posiciona o tooltip acima e à direita do botão.
+   * - `top-left`: Posiciona o tooltip acima e à esquerda do botão.
+   *
+   * > Se não for informada ou se o valor for inválido, será utilizada a posição `bottom`.
+   *
+   * @default `bottom`
+   */
+  tooltipPosition?: string;
 }
