@@ -9,7 +9,7 @@
       [p-label]="button.label"
       [p-size]="size"
       [p-tooltip]="!button.disabled ? button.tooltip : undefined"
-      p-tooltip-position="bottom"
+      [p-tooltip-position]="button.tooltipPosition"
       [p-append-in-body]="true"
       (p-click)="onButtonClick(button, i); button.action(button)"
     >

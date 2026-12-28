@@ -33,6 +33,21 @@ export class SamplePoButtonGroupLabsComponent implements OnInit {
     { label: 'medium', value: 'medium' }
   ];
 
+  readonly tooltipPositionOptions: Array<PoSelectOption> = [
+    'top',
+    'top-left',
+    'top-right',
+    'right',
+    'right-top',
+    'right-bottom',
+    'bottom',
+    'bottom-left',
+    'bottom-right',
+    'left',
+    'left-top',
+    'left-bottom'
+  ].map(position => ({ label: position, value: position }));
+
   readonly toggleOptions: Array<PoSelectOption> = [
     { label: 'none', value: PoButtonGroupToggle.None },
     { label: 'single', value: PoButtonGroupToggle.Single },
@@ -53,7 +68,8 @@ export class SamplePoButtonGroupLabsComponent implements OnInit {
       label: this.button.label,
       action: this.action.bind(this, this.button),
       disabled: this.button.disabled,
-      tooltip: this.button.tooltip
+      tooltip: this.button.tooltip,
+      tooltipPosition: this.button.tooltipPosition
     });
 
     this.button = {};

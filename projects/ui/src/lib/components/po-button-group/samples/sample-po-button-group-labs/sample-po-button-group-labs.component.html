@@ -20,6 +20,15 @@
     <po-input class="po-lg-4 po-md-6" name="buttonTooltip" [(ngModel)]="button.tooltip" p-label="Button tooltip">
     </po-input>
 
+    <po-select
+      class="po-lg-4 po-md-6"
+      name="buttonTooltipPosition"
+      [(ngModel)]="button.tooltipPosition"
+      p-label="Button tooltip position"
+      [p-options]="tooltipPositionOptions"
+    >
+    </po-select>
+
     <po-radio-group
       class="po-lg-12"
       name="buttonIcon"
