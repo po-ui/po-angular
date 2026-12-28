@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [21.43.0](https://github.com/po-ui/po-angular/compare/v21.42.0...v21.43.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* **multiselect:** corrige erro ao abrir com dropdown não inicializado ([79f91aa](https://github.com/po-ui/po-angular/commit/79f91aa217c2d4b7bc70e381d3eeb35fc8868104))
+
 ## [21.42.0](https://github.com/po-ui/po-angular/compare/v21.41.0...v21.42.0) (2026-12-21)
 
 
