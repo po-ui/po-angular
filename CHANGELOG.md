@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [22.5.0](https://github.com/po-ui/po-angular/compare/v22.4.0...v22.5.0) (2026-12-28)
+
+Compatibilidade com @po-ui/ng-components@21.43.0
+
+
 ## [22.4.0](https://github.com/po-ui/po-angular/compare/v22.3.0...v22.4.0) (2026-12-21)
 
 Compatibilidade com @po-ui/ng-components@21.42.0
