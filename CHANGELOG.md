@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [19.39.33](https://github.com/po-ui/po-angular/compare/v19.39.32...v19.39.33) (2026-12-28)
+
+
+### Bug Fixes
+
+* **dropdown:** restaura o limite de altura do listbox sem subníveis ([2529120](https://github.com/po-ui/po-angular/commit/2529120b9afed4d2257c23c7d8848bc2c5562845))
+* **multiselect:** corrige erro ao abrir com dropdown não inicializado ([7f0364c](https://github.com/po-ui/po-angular/commit/7f0364ccb3b461f3665b9ac07715fbbebd9d0459))
+
 ### [19.39.32](https://github.com/po-ui/po-angular/compare/v19.39.31...v19.39.32) (2026-12-21)
 
 
