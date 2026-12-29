@@ -8,7 +8,8 @@ import {
   forwardRef,
   HostListener,
   AfterViewInit,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -66,11 +67,14 @@ const providers = [
  *  <file name="sample-po-datetimepicker-scheduling/sample-po-datetimepicker-scheduling.component.html"> </file>
  *  <file name="sample-po-datetimepicker-scheduling/sample-po-datetimepicker-scheduling.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory date-time
  */
 @Component({
   selector: 'po-datetimepicker',
   templateUrl: './po-datetimepicker.component.html',
   providers,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoDatetimepickerComponent extends PoDatetimepickerBaseComponent implements AfterViewInit, OnDestroy {

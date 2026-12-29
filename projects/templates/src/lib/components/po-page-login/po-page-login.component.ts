@@ -7,7 +7,8 @@ import {
   OnInit,
   ViewChild,
   ViewContainerRef,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { AbstractControl, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -52,11 +53,14 @@ import { PoPageLoginService } from './po-page-login.service';
  *  <file name="sample-po-page-login-automatic-service/sample-po-page-login-automatic-service.component.html"> </file>
  *  <file name="sample-po-page-login-automatic-service/sample-po-page-login-automatic-service.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory auth
  */
 
 @Component({
   selector: 'po-page-login',
   templateUrl: './po-page-login.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoPageLoginComponent extends PoPageLoginBaseComponent implements AfterViewChecked, OnInit {

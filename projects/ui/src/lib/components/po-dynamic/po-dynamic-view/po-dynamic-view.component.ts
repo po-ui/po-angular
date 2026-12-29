@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
-import { Component, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Component, OnChanges, OnInit, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { PoTimePipe } from '../../../pipes/po-time/po-time.pipe';
 
@@ -34,10 +34,13 @@ import { PoMultiselectFilterService } from '../../po-field/po-multiselect/po-mul
  *  <file name="sample-po-dynamic-view-container/sample-po-dynamic-view-container.component.html"> </file>
  *  <file name="sample-po-dynamic-view-container/sample-po-dynamic-view-container.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory dynamic
  */
 @Component({
   selector: 'po-dynamic-view',
   templateUrl: './po-dynamic-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoDynamicViewComponent extends PoDynamicViewBaseComponent implements OnChanges, OnInit {

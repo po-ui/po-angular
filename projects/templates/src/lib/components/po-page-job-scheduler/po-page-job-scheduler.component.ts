@@ -7,7 +7,8 @@ import {
   QueryList,
   ViewChild,
   ViewEncapsulation,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -54,12 +55,14 @@ import { PoPageJobSchedulerService } from './po-page-job-scheduler.service';
  *  <file name="sample-po-page-job-scheduler-flexible-navigation/sample-po-page-job-scheduler-flexible-navigation.component.ts"> </file>
  * </example>
  *
+ * @docsCategory pages
  */
 @Component({
   selector: 'po-page-job-scheduler',
   templateUrl: './po-page-job-scheduler.component.html',
   encapsulation: ViewEncapsulation.None,
   styles: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoPageJobSchedulerComponent extends PoPageJobSchedulerBaseComponent implements OnInit, AfterContentInit {

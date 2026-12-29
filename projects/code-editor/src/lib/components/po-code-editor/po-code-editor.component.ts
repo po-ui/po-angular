@@ -1,14 +1,15 @@
 import {
-  inject,
-  NgZone,
-  DoCheck,
-  Provider,
-  ViewChild,
+  AfterViewInit,
   Component,
   CSP_NONCE,
+  DoCheck,
   ElementRef,
   forwardRef,
-  AfterViewInit
+  inject,
+  NgZone,
+  ViewChild,
+  Provider,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -67,11 +68,14 @@ const providers: Array<Provider> = [
  *  <file name="sample-po-code-editor-suggestion/sample-po-code-editor-suggestion.component.html"> </file>
  *  <file name="sample-po-code-editor-suggestion/sample-po-code-editor-suggestion.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory form
  */
 @Component({
   selector: 'po-code-editor',
   templateUrl: './po-code-editor.component.html',
   providers,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoCodeEditorComponent extends PoCodeEditorBaseComponent implements AfterViewInit, DoCheck {

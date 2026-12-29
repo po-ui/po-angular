@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewContainerRef, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 
 import { PoToolbarBaseComponent } from './po-toolbar-base.component';
@@ -22,10 +22,13 @@ import { PoToolbarBaseComponent } from './po-toolbar-base.component';
  *  <file name="sample-po-toolbar-logged/sample-po-toolbar-logged.component.html"> </file>
  *  <file name="sample-po-toolbar-logged/sample-po-toolbar-logged.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory navigation
  */
 @Component({
   selector: 'po-toolbar',
   templateUrl: './po-toolbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoToolbarComponent extends PoToolbarBaseComponent implements OnInit {

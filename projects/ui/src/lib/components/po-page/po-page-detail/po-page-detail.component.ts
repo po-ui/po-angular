@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { PoPageDetailBaseComponent } from './po-page-detail-base.component';
 
@@ -21,10 +21,13 @@ import { PoPageDetailBaseComponent } from './po-page-detail-base.component';
  *  <file name="sample-po-page-detail-user/sample-po-page-detail-user.component.html"> </file>
  *  <file name="sample-po-page-detail-user/sample-po-page-detail-user.component.ts"> </file>
  * </example>
+ *
+ * @docsCategory pages
  */
 @Component({
   selector: 'po-page-detail',
   templateUrl: './po-page-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoPageDetailComponent extends PoPageDetailBaseComponent {

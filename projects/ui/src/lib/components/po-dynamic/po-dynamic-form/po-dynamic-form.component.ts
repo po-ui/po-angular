@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 
 import { Observable, Subject, Subscription } from 'rxjs';
@@ -32,11 +32,13 @@ import { PoDynamicFormValidationService } from './po-dynamic-form-validation/po-
  *  <file name="sample-po-dynamic-form-container/sample-po-dynamic-form-container.service.ts"> </file>
  * </example>
  *
+ * @docsCategory dynamic
  */
 
 @Component({
   selector: 'po-dynamic-form',
   templateUrl: './po-dynamic-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PoDynamicFormComponent extends PoDynamicFormBaseComponent implements OnInit, OnDestroy {
