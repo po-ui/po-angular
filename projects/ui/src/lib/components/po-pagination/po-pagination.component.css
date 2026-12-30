@@ -1,0 +1,326 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.po-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 8px) var(--spacing-sm, 16px);
+  padding: var(--spacing-xs, 8px) var(--spacing-sm, 16px);
+  background-color: var(--color-neutral-light-00, #ffffff);
+  border-top: var(--border-width-sm, 1px) solid var(--color-neutral-light-20, #e7e5e4);
+  box-sizing: border-box;
+  font-family: var(--font-family-theme, MonaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: var(--font-size-default, 14px);
+  color: var(--color-neutral-dark-90, #1d1d30);
+}
+
+/* Informações de total e registros */
+.po-pagination-info {
+  display: flex;
+  align-items: center;
+  color: var(--color-neutral-mid-60, #69697c);
+  font-size: var(--font-size-sm, 12px);
+  user-select: none;
+}
+
+.po-pagination-total-text strong {
+  color: var(--color-neutral-dark-90, #1d1d30);
+  font-weight: var(--font-weight-bold, 700);
+}
+
+/* Controles de paginação */
+.po-pagination-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs, 4px);
+  flex-wrap: wrap;
+}
+
+.po-pagination-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs, 4px);
+}
+
+/* Botões de paginação */
+.po-pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xxs, 4px);
+  height: 36px;
+  min-width: 36px;
+  padding: 0 var(--spacing-xs, 8px);
+  box-sizing: border-box;
+  border-radius: var(--border-radius-md, 8px);
+  border: var(--border-width-sm, 1px) solid var(--color-neutral-light-20, #e7e5e4);
+  background-color: var(--color-neutral-light-00, #ffffff);
+  color: var(--color-neutral-dark-90, #1d1d30);
+  font-family: var(--font-family-theme, MonaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: var(--font-size-default, 14px);
+  font-weight: var(--font-weight-regular, 400);
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+
+/* Hover */
+.po-pagination-btn:hover:not(:disabled) {
+  background-color: var(--color-brand-01-lighter, #f0f7ff);
+  border-color: var(--color-action-hover, var(--color-brand-01-dark));
+  color: var(--color-action-hover, var(--color-brand-01-dark));
+}
+
+/* Active / Pressed */
+.po-pagination-btn:active:not(:disabled) {
+  background-color: var(--color-brand-01-light, #e0effe);
+  border-color: var(--color-action-pressed, var(--color-brand-01-darker));
+  color: var(--color-action-pressed, var(--color-brand-01-darker));
+}
+
+/* Focus nativo com token oficial */
+.po-pagination-btn:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--color-action-focus, var(--color-brand-01-darkest));
+  outline-offset: 2px;
+}
+
+/* Página atual ativa */
+.po-pagination-btn.po-pagination-btn-active {
+  background-color: var(--color-action-default, var(--color-brand-01-base));
+  border-color: var(--color-action-default, var(--color-brand-01-base));
+  color: var(--color-neutral-light-00, #ffffff);
+  font-weight: var(--font-weight-bold, 700);
+  cursor: default;
+}
+
+.po-pagination-btn.po-pagination-btn-active:hover {
+  background-color: var(--color-action-default, var(--color-brand-01-base));
+  border-color: var(--color-action-default, var(--color-brand-01-base));
+  color: var(--color-neutral-light-00, #ffffff);
+}
+
+/* Botões de navegação (Primeira, Anterior, Próxima, Última) */
+.po-pagination-btn-nav {
+  padding: 0 var(--spacing-xs, 8px);
+}
+
+.po-pagination-btn-nav .po-pagination-icon {
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Disabled */
+.po-pagination-btn:disabled,
+.po-pagination-btn[disabled] {
+  background-color: var(--color-neutral-light-05, #f9f9fa);
+  border-color: var(--color-neutral-light-20, #e7e5e4);
+  color: var(--color-action-disabled, var(--color-neutral-light-30, #b4b4c0));
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* Reticências */
+.po-pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 24px;
+  padding: 0 var(--spacing-xxs, 4px);
+  color: var(--color-neutral-mid-60, #69697c);
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 1px;
+  user-select: none;
+}
+
+/* Container de ações complementares */
+.po-pagination-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm, 16px);
+  flex-wrap: wrap;
+}
+
+/* Salto direto de página */
+.po-pagination-quick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 8px);
+  font-size: var(--font-size-sm, 12px);
+  color: var(--color-neutral-mid-60, #69697c);
+}
+
+.po-pagination-quick-label {
+  user-select: none;
+  font-weight: var(--font-weight-regular, 400);
+}
+
+.po-pagination-quick-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs, 4px);
+}
+
+.po-pagination-quick-input {
+  width: 58px;
+  height: 36px;
+  padding: 0 var(--spacing-xs, 8px);
+  box-sizing: border-box;
+  text-align: center;
+  background-color: var(--color-neutral-light-00, #ffffff);
+  border: var(--border-width-sm, 1px) solid var(--color-neutral-light-20, #e7e5e4);
+  border-radius: var(--border-radius-md, 8px);
+  color: var(--color-neutral-dark-90, #1d1d30);
+  font-family: var(--font-family-theme, MonaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: var(--font-size-sm, 12px);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  -moz-appearance: textfield;
+}
+
+.po-pagination-quick-input::-webkit-outer-spin-button,
+.po-pagination-quick-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.po-pagination-quick-input:hover:not(:disabled) {
+  border-color: var(--color-action-default, var(--color-brand-01-base));
+}
+
+.po-pagination-quick-input:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--color-action-focus, var(--color-brand-01-darkest));
+  outline-offset: 2px;
+}
+
+.po-pagination-quick-input:disabled {
+  background-color: var(--color-neutral-light-05, #f9f9fa);
+  border-color: var(--color-neutral-light-20, #e7e5e4);
+  color: var(--color-action-disabled, var(--color-neutral-light-30, #b4b4c0));
+  cursor: not-allowed;
+}
+
+.po-pagination-quick-total {
+  color: var(--color-neutral-mid-60, #69697c);
+  font-size: var(--font-size-sm, 12px);
+  user-select: none;
+}
+
+/* Seletor de tamanho de página */
+.po-pagination-size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 8px);
+  font-size: var(--font-size-sm, 12px);
+  color: var(--color-neutral-mid-60, #69697c);
+}
+
+.po-pagination-size-label {
+  user-select: none;
+  font-weight: var(--font-weight-regular, 400);
+}
+
+.po-pagination-select-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.po-pagination-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  height: 36px;
+  padding: 0 28px 0 var(--spacing-xs, 8px);
+  box-sizing: border-box;
+  background-color: var(--color-neutral-light-00, #ffffff);
+  border: var(--border-width-sm, 1px) solid var(--color-neutral-light-20, #e7e5e4);
+  border-radius: var(--border-radius-md, 8px);
+  color: var(--color-neutral-dark-90, #1d1d30);
+  font-family: var(--font-family-theme, MonaSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: var(--font-size-sm, 12px);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.po-pagination-select:hover:not(:disabled) {
+  border-color: var(--color-action-default, var(--color-brand-01-base));
+}
+
+.po-pagination-select:focus-visible {
+  outline: var(--border-width-md, 2px) solid var(--color-action-focus, var(--color-brand-01-darkest));
+  outline-offset: 2px;
+}
+
+.po-pagination-select:disabled {
+  background-color: var(--color-neutral-light-05, #f9f9fa);
+  border-color: var(--color-neutral-light-20, #e7e5e4);
+  color: var(--color-action-disabled, var(--color-neutral-light-30, #b4b4c0));
+  cursor: not-allowed;
+}
+
+.po-pagination-select-arrow {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+  font-size: 14px;
+  color: var(--color-neutral-mid-60, #69697c);
+}
+
+/* Responsividade via Media Queries */
+@media (max-width: 768px) {
+  .po-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--spacing-xs, 8px);
+    padding: var(--spacing-xs, 8px);
+  }
+
+  .po-pagination-info {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .po-pagination-controls {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .po-pagination-btn-nav .po-pagination-btn-text {
+    display: none;
+  }
+
+  .po-pagination-actions {
+    justify-content: center;
+    width: 100%;
+    gap: var(--spacing-xs, 8px);
+  }
+
+  .po-pagination-size {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .po-pagination-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 var(--spacing-xxs, 4px);
+    font-size: var(--font-size-sm, 12px);
+  }
+
+  .po-pagination-first,
+  .po-pagination-last {
+    display: none;
+  }
+}

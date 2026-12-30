@@ -1,0 +1,62 @@
+<po-pagination
+  [p-current-page]="currentPage"
+  [p-page-size]="pageSize"
+  [p-total-items]="totalItems"
+  [p-disabled]="properties.includes('disabled')"
+  [p-show-page-size]="properties.includes('showPageSize')"
+  [p-show-total-items]="properties.includes('showTotalItems')"
+  [p-show-first-last]="properties.includes('showFirstLast')"
+  [p-show-page-input]="properties.includes('showPageInput')"
+  (p-page-change)="onPageChange($event)"
+  (p-page-size-change)="onPageSizeChange($event)"
+>
+</po-pagination>
+
+<po-divider></po-divider>
+
+<form #f="ngForm">
+  <div class="po-row">
+    <po-number
+      class="po-md-4"
+      name="currentPage"
+      [(ngModel)]="currentPage"
+      p-label="Current page"
+      [p-min]="1"
+    >
+    </po-number>
+
+    <po-number
+      class="po-md-4"
+      name="pageSize"
+      [(ngModel)]="pageSize"
+      p-label="Page size"
+      [p-min]="1"
+    >
+    </po-number>
+
+    <po-number
+      class="po-md-4"
+      name="totalItems"
+      [(ngModel)]="totalItems"
+      p-label="Total items"
+      [p-min]="0"
+    >
+    </po-number>
+  </div>
+
+  <div class="po-row">
+    <po-checkbox-group
+      class="po-md-12"
+      name="properties"
+      [(ngModel)]="properties"
+      p-columns="4"
+      p-label="Properties"
+      [p-options]="propertiesOptions"
+    >
+    </po-checkbox-group>
+  </div>
+
+  <div class="po-row">
+    <po-button class="po-md-3" p-label="Sample Restore" (p-click)="restore()"> </po-button>
+  </div>
+</form>

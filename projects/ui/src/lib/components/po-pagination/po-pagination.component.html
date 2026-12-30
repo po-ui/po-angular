@@ -1,0 +1,141 @@
+<nav class="po-pagination" [attr.aria-label]="ariaLabel" role="navigation">
+  <!-- Informações de Total e Registros -->
+  @if (showTotalItems) {
+    <div class="po-pagination-info" aria-live="polite">
+      @if (totalItems > 0) {
+        <span class="po-pagination-total-text">
+          Exibindo <strong>{{ rangeStart }}</strong> - <strong>{{ rangeEnd }}</strong> de <strong>{{ totalItems }}</strong>
+        </span>
+      } @else {
+        <span class="po-pagination-total-text">Nenhum registro</span>
+      }
+    </div>
+  }
+
+  <!-- Controles centrais e botões de navegação -->
+  <div class="po-pagination-controls">
+    <!-- Primeira Página -->
+    @if (showFirstLast) {
+      <button
+        type="button"
+        class="po-pagination-btn po-pagination-btn-nav po-pagination-first"
+        [disabled]="isPreviousDisabled"
+        [attr.aria-disabled]="isPreviousDisabled"
+        aria-label="Ir para a primeira página"
+        (click)="goToFirst()"
+      >
+        <span class="po-pagination-icon an an-caret-double-left" aria-hidden="true"></span>
+        <span class="po-pagination-btn-text">Primeira</span>
+      </button>
+    }
+
+    <!-- Página Anterior -->
+    <button
+      type="button"
+      class="po-pagination-btn po-pagination-btn-nav po-pagination-prev"
+      [disabled]="isPreviousDisabled"
+      [attr.aria-disabled]="isPreviousDisabled"
+      aria-label="Página anterior"
+      (click)="goToPrevious()"
+    >
+      <span class="po-pagination-icon an an-caret-left" aria-hidden="true"></span>
+      <span class="po-pagination-btn-text">Anterior</span>
+    </button>
+
+    <!-- Páginas Numéricas -->
+    <div class="po-pagination-pages" role="group" aria-label="Páginas numéricas">
+      @for (item of pageItems; track $index) {
+        @if (item.type === 'page') {
+          <button
+            type="button"
+            class="po-pagination-btn po-pagination-btn-page"
+            [class.po-pagination-btn-active]="item.active"
+            [disabled]="item.disabled"
+            [attr.aria-current]="item.active ? 'page' : null"
+            [attr.aria-label]="item.ariaLabel"
+            (click)="goToPage(item.value!)"
+          >
+            {{ item.label }}
+          </button>
+        } @else {
+          <span class="po-pagination-ellipsis" aria-hidden="true">{{ item.label }}</span>
+        }
+      }
+    </div>
+
+    <!-- Próxima Página -->
+    <button
+      type="button"
+      class="po-pagination-btn po-pagination-btn-nav po-pagination-next"
+      [disabled]="isNextDisabled"
+      [attr.aria-disabled]="isNextDisabled"
+      aria-label="Próxima página"
+      (click)="goToNext()"
+    >
+      <span class="po-pagination-btn-text">Próxima</span>
+      <span class="po-pagination-icon an an-caret-right" aria-hidden="true"></span>
+    </button>
+
+    <!-- Última Página -->
+    @if (showFirstLast) {
+      <button
+        type="button"
+        class="po-pagination-btn po-pagination-btn-nav po-pagination-last"
+        [disabled]="isNextDisabled"
+        [attr.aria-disabled]="isNextDisabled"
+        aria-label="Ir para a última página"
+        (click)="goToLast()"
+      >
+        <span class="po-pagination-btn-text">Última</span>
+        <span class="po-pagination-icon an an-caret-double-right" aria-hidden="true"></span>
+      </button>
+    }
+  </div>
+
+  <!-- Ações complementares (Salto Direto e Seletor de Registros) -->
+  <div class="po-pagination-actions">
+    <!-- Salto direto de página (Quick Jump) -->
+    @if (showPageInput && totalPages > 1) {
+      <div class="po-pagination-quick">
+        <label for="po-pagination-quick-input" class="po-pagination-quick-label">Página:</label>
+        <div class="po-pagination-quick-wrapper">
+          <input
+            id="po-pagination-quick-input"
+            type="number"
+            class="po-pagination-quick-input"
+            [min]="1"
+            [max]="totalPages"
+            [disabled]="disabled || totalItems === 0"
+            [value]="effectiveCurrentPage"
+            aria-label="Pular para a página"
+            (keydown.enter)="onQuickPageSubmit($event)"
+            (change)="onQuickPageSubmit($event)"
+          />
+          <span class="po-pagination-quick-total" aria-hidden="true">/ {{ totalPages }}</span>
+        </div>
+      </div>
+    }
+
+    <!-- Seletor de Registros por Página -->
+    @if (showPageSize) {
+      <div class="po-pagination-size">
+        <label for="po-pagination-size-select" class="po-pagination-size-label">Exibir:</label>
+        <div class="po-pagination-select-wrapper">
+          <select
+            id="po-pagination-size-select"
+            class="po-pagination-select"
+            [disabled]="disabled || totalItems === 0"
+            [value]="pageSize"
+            aria-label="Quantidade de registros por página"
+            (change)="onPageSizeSelect($event)"
+          >
+            @for (option of formattedPageSizeOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+          <span class="po-pagination-select-arrow an an-caret-down" aria-hidden="true"></span>
+        </div>
+      </div>
+    }
+  </div>
+</nav>

@@ -1,0 +1,24 @@
+<div class="po-row">
+  <div class="po-md-12">
+    <po-table
+      [p-items]="paginatedHeroes"
+      [p-columns]="[
+        { property: 'name', label: 'Nome' },
+        { property: 'nickname', label: 'Herói' },
+        { property: 'email', label: 'E-mail' }
+      ]"
+      [p-striped]="true"
+    >
+    </po-table>
+
+    <po-pagination
+      [p-current-page]="currentPage"
+      [p-page-size]="pageSize"
+      [p-total-items]="totalItems"
+      [p-page-size-options]="[4, 8, 12]"
+      (p-page-change)="onPageChange($event)"
+      (p-page-size-change)="onPageSizeChange($event)"
+    >
+    </po-pagination>
+  </div>
+</div>
