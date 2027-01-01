@@ -229,9 +229,15 @@ export abstract class PoLookupBaseComponent
   /**
    * @description
    *
-   * Indica a coluna que será utilizada como valor do campo.
+   * Indica a coluna que identifica o registro e será utilizada como valor do campo (model).
    *
-   * > Atenção: Caso não seja passada ou tenha o conteúdo incorreto, não irá atualizar o model do formulário.
+   * Este valor também é usado para buscar o registro ao iniciar o campo com valor e para marcar as linhas
+   * selecionadas na janela de busca.
+   *
+   * > Os valores desta coluna **devem ser únicos**. Caso haja valores repetidos, todas as linhas com o mesmo
+   * valor serão selecionadas juntas, inclusive no modo `single`. Utilize uma coluna exclusiva, como `id`.
+   *
+   * > Caso não seja passada ou tenha o conteúdo incorreto, não irá atualizar o model do formulário.
    */
   @Input('p-field-value') fieldValue: string;
 
